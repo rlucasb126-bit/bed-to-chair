@@ -1,0 +1,1757 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bed to Chair Level 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: game stage (left) + clinical coaching panel (right); stacks on phones. Rehab-gym mat blue + timing amber. */
+:root{
+  --bg:#ECEFF3; --surface:#FFFFFF; --surface-2:#F5F7FA; --ink:#17202B; --muted:#5A6677; --line:#D3D9E2;
+  --accent:#2C5C9C; --accent-soft:#DCE6F4; --accent-ink:#FFFFFF;
+  --signal:#9C5A06; --signal-soft:#FBEBD2; --good:#1E7044; --good-soft:#DCF1E4; --bad:#B73C34; --bad-soft:#F8E0DD;
+  --ctl-line:#7B8796;
+  --shadow:0 1px 2px rgba(20,30,45,.06),0 8px 24px rgba(20,30,45,.08);
+  --f-display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0F141B; --surface:#18202A; --surface-2:#1E2733; --ink:#E7ECF2; --muted:#9AA6B6; --line:#2B3644;
+  --accent:#78A3E4; --accent-soft:#1F3352; --accent-ink:#0D1622;
+  --signal:#F0A945; --signal-soft:#3A2B14; --good:#55C78F; --good-soft:#163527; --bad:#F2776E; --bad-soft:#3E1E1C;
+  --ctl-line:#738094; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0F141B; --surface:#18202A; --surface-2:#1E2733; --ink:#E7ECF2; --muted:#9AA6B6; --line:#2B3644;
+  --accent:#78A3E4; --accent-soft:#1F3352; --accent-ink:#0D1622;
+  --signal:#F0A945; --signal-soft:#3A2B14; --good:#55C78F; --good-soft:#163527; --bad:#F2776E; --bad-soft:#3E1E1C;
+  --ctl-line:#738094; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark }
+
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px}
+.app{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand h1{font-size:clamp(24px,3.2vw,34px);font-weight:800;line-height:1.1}
+.bar-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn.sm{font-size:14px;padding:6px 12px}
+.levels{display:flex;flex-direction:column;gap:10px}
+.lvl{display:flex;gap:14px;align-items:flex-start;text-align:left;font:inherit;padding:14px;border-radius:12px;border:1px solid var(--ctl-line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.lvl:hover:not(.locked){border-color:var(--accent)}
+.lvl .n{font-family:var(--f-display);font-weight:800;font-size:22px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);flex:none}
+.lvl b{display:block;font-family:var(--f-display);font-size:17px}
+.lvl small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
+.lvl.locked{cursor:default;opacity:.65}.lvl.locked .n{background:var(--line);color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.steps li{font-family:var(--f-mono);font-size:11.5px;font-weight:500;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface);display:flex;gap:6px;align-items:center}
+.steps li b{font-weight:700}
+.steps li.now{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.steps li.ok{color:var(--good);border-color:transparent;background:var(--good-soft)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media (min-width:980px){.layout{grid-template-columns:minmax(0,1fr) 380px}}
+.stage-wrap{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#DCE2DE;box-shadow:var(--shadow);border:1px solid var(--line)}
+canvas{display:block;width:100%}
+.callout{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--f-mono);font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;background:#17202B;color:#fff;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .2s}
+.callout.good{background:#1F7A4A}.callout.bad{background:#A8362F}.callout.warn{background:#A86508}
+
+.pad{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pad button{font-family:var(--f-mono);font-weight:700;font-size:18px;min-width:56px;height:48px;border-radius:10px;border:1px solid var(--ctl-line);border-bottom-width:3px;background:var(--surface);color:var(--ink);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.b{min-width:96px;font-size:15px}
+.pad button.down{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transform:translateY(1px)}
+.pad .hint{width:100%;text-align:center;font-size:13px;color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.pt{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.pt .av{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:18px;flex:none}
+.pt .who{font-weight:700;line-height:1.2}
+.pt .dx{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.panel h2{font-size:22px;line-height:1.2}
+.lede{color:var(--ink)}
+.muted{color:var(--muted);font-size:14px}
+
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;font-size:15px;line-height:1.4;padding:11px 12px;border-radius:10px;border:1px solid var(--ctl-line);background:var(--surface-2);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice .letter{font-family:var(--f-mono);font-weight:700;font-size:12px;flex:none;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);margin-top:1px}
+.choice.tried{background:var(--bad-soft);border-color:transparent;color:var(--muted)}
+.choice.tried .letter{background:var(--bad);color:var(--surface);border-color:var(--bad)}
+.choice.right{background:var(--good-soft);border-color:var(--good)}
+.choice.right .letter{background:var(--good);color:var(--surface);border-color:var(--good)}
+.choice:disabled{cursor:default}
+
+.feedback{border-radius:10px;padding:12px 14px;font-size:15px;display:flex;flex-direction:column;gap:10px}
+.feedback.bad{background:var(--bad-soft)}
+.feedback.good{background:var(--good-soft)}
+.feedback.info{background:var(--signal-soft)}
+.feedback strong{font-family:var(--f-display);font-size:16px}
+
+.btn{font-family:var(--f-display);font-weight:700;font-size:16px;padding:11px 18px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;align-self:flex-start}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+h2[tabindex="-1"]:focus{outline:none}
+h2[tabindex="-1"]:focus-visible{outline:3px solid var(--signal);outline-offset:3px;border-radius:4px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.a11y-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.a11y-bar label{display:flex;gap:8px;align-items:center;color:var(--ink)}
+.a11y-bar select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--ctl-line);background:var(--surface);color:var(--ink)}
+.desc{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.desc h2{font-size:13px;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.desc .log{font-weight:700;color:var(--ink)}
+.paused{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,20,27,.78);color:#fff;font-family:var(--f-display);font-size:24px;font-weight:800;text-align:center;padding:16px}
+.a11y-report{position:fixed;right:16px;bottom:16px;z-index:80;max-width:min(520px,calc(100vw - 32px));max-height:60vh;overflow:auto;background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:14px;font-size:13px}
+
+.steps-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.keys{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted)}
+.keys span{display:flex;gap:6px;align-items:center}
+kbd{font-family:var(--f-mono);font-weight:700;font-size:13px;min-width:28px;height:28px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;border:1px solid var(--line);border-bottom-width:3px;background:var(--surface-2);color:var(--ink)}
+kbd.down{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.coach{font-size:15px;padding:12px 14px;border-radius:10px;background:var(--accent-soft);min-height:48px}
+.seq{display:flex;gap:6px;flex-wrap:wrap}
+.seq .s{font-family:var(--f-mono);font-size:12px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);display:flex;gap:6px;align-items:center}
+.seq .s.now{border-color:var(--signal);background:var(--signal-soft);font-weight:700}
+.meter{height:10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.meter-row{display:flex;flex-direction:column;gap:6px}
+.meter-row .lab{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,16,26,.5);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
+.modal-card{background:var(--surface);color:var(--ink);border-radius:18px;max-width:560px;width:100%;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);border:1px solid var(--line)}
+.modal-card h2{font-size:clamp(24px,4vw,30px);line-height:1.1;font-weight:800}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fact{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.fact .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fact.yes .k{color:var(--good)}.fact.no .k{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:520px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:var(--surface-2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums;line-height:1}
+.stat span{font-size:12px;color:var(--muted)}
+.next{display:flex;gap:12px;align-items:center;padding:12px;border:1px dashed var(--line);border-radius:12px;font-size:14px}
+.next .lock{font-family:var(--f-mono);font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted);flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.nowbox{border:1px solid var(--signal);background:var(--signal-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.now-h{font-family:var(--f-display);font-weight:700;font-size:17px;display:flex;gap:8px;align-items:center}
+.tag{font-family:var(--f-mono);font-size:12px;font-weight:700;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--signal);color:var(--surface);flex:none}
+.fig{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.fig-h{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fig ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.fig li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.35;color:var(--muted);padding:3px 0}
+.fig li b{font-family:var(--f-mono);font-size:11px;flex:none;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-2);color:var(--muted)}
+.fig li.ok{color:var(--ink)} .fig li.ok b{background:var(--good-soft);color:var(--good);border-color:transparent}
+.fig li.now{color:var(--ink);font-weight:700} .fig li.now b{background:var(--signal);color:var(--surface);border-color:var(--signal)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <span class="eyebrow" id="lvlEyebrow">Bed to Chair · Level 1 of 3</span>
+      <h1 id="lvlTitle">Supine to long sitting</h1>
+    </div>
+    <div class="bar-r"><ol class="steps" id="steps" aria-label="Steps in this level"></ol><button type="button" class="btn ghost sm" id="levelsBtn">Choose a level</button></div>
+    <div class="a11y-bar">
+      <button type="button" class="btn ghost sm" id="pauseBtn" aria-pressed="false">Pause (P)</button>
+      <label for="speedSel">Game speed <select id="speedSel"><option value="1">Standard</option><option value="0.67">Extended time (1.5× longer)</option><option value="0.5">Relaxed (2× longer)</option></select></label>
+      <button type="button" class="btn sm" id="axeBtn">Run accessibility check</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="stage-wrap">
+      <div class="stage" id="stage">
+        <canvas id="scene" role="img" aria-label="Game scene: Marcus and his bed and wheelchair. A text description is below the scene." aria-describedby="sceneDesc"></canvas>
+        <div class="paused" id="pausedOverlay" hidden>Paused<br>Press P or Resume to continue</div>
+        <div class="callout" id="callout" hidden></div>
+      </div>
+      <section class="desc" aria-labelledby="descH">
+        <h2 id="descH">What’s happening</h2>
+        <p id="sceneDesc">Loading the scene.</p>
+        <p>Latest: <span class="log" id="liveLog" role="status" aria-live="polite">Nothing yet.</span></p>
+      </section>
+      <div class="pad" id="pad">
+        <button type="button" id="padL" data-k="ArrowLeft" aria-label="Left arrow key" aria-pressed="false">←</button>
+        <button type="button" id="padU" data-k="ArrowUp" aria-label="Up arrow key" aria-pressed="false">↑</button>
+        <button type="button" id="padD" data-k="ArrowDown" aria-label="Down arrow key" aria-pressed="false">↓</button>
+        <button type="button" id="padR" data-k="ArrowRight" aria-label="Right arrow key" aria-pressed="false">→</button>
+        <button type="button" id="padB" class="b" data-k="b" aria-label="B key, biceps pull, hold" aria-pressed="false">B · hold</button>
+        <p class="hint">Use your keyboard, or these buttons. To hold a button from the keyboard, Tab to it and hold Space or Enter.</p>
+      </div>
+    </section>
+    <aside class="panel" id="panelWrap">
+      <div class="pt">
+        <div class="av">M</div>
+        <div><div class="who">Marcus, 27</div><div class="dx">C6 AIS A · flat bed at home</div></div>
+      </div>
+      <div id="panel" style="display:flex;flex-direction:column;gap:14px"></div>
+    </aside>
+  </main>
+</div>
+<div class="modal" id="modal" hidden><div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalH"></div></div>
+
+<script>
+document.documentElement.lang='en';
+(()=>{
+/* ---------- math ---------- */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]), norm=a=>{const l=len(a)||1;return mul(a,1/l)};
+const lerp=(a,b,t)=>a+(b-a)*t, lerpV=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const smooth=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t)};
+const D=Math.PI/180, Z=[0,0,1];
+const easeIO=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, easeIn=t=>t*t, easeOut=t=>1-(1-t)*(1-t);
+function rot(v,k,a){const c=Math.cos(a),s=Math.sin(a),kv=cross(k,v),kd=dot(k,v);
+  return [v[0]*c+kv[0]*s+k[0]*kd*(1-c),v[1]*c+kv[1]*s+k[1]*kd*(1-c),v[2]*c+kv[2]*s+k[2]*kd*(1-c)];}
+const atZ=(p,z)=>[p[0],p[1],z];
+
+/* ---------- canvas / camera ---------- */
+const cv=document.getElementById('scene'), ctx=cv.getContext('2d');
+let W=800,H=420,SC=200,CX=0,CY=0;
+const YAW=-0.28, PITCH=0.6, cA=Math.cos(YAW), sA=Math.sin(YAW), cP=Math.cos(PITCH), sP=Math.sin(PITCH);
+const CAMF=[sA*cP,cA*cP,-sP]; // direction the camera looks (world)
+function resize(){
+  const w=cv.parentElement.clientWidth; W=w; H=Math.round(Math.max(w*0.54,250));
+  const dpr=window.devicePixelRatio||1; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  SC=Math.min(W/3.8,H/1.9); CX=W/2-0.4*SC; CY=H/2-0.19*SC;
+}
+function proj(p){const x1=p[0]*cA-p[1]*sA, y1=p[0]*sA+p[1]*cA; return [CX+x1*SC, CY-(y1*sP+p[2]*cP)*SC, y1*cP-p[2]*sP];}
+
+/* ---------- scene palette (a lit bedroom, same in both themes) ---------- */
+const C={wall:'#D9E0DC',wallLow:'#CFD7D2',floor:'#B8A88F',floorDark:'#A6957B',base:'#EEF1EE',
+  sheet:'#F3F6F9',sheetSide:'#D6DEE8',sheetEdge:'#B9C4D2',frame:'#56606E',frameDark:'#3E4652',head:'#7B6A58',headDark:'#655645',
+  pillow:'#FFFFFF',pillowSide:'#E1E7EF',skin:'#B9805F',skinHi:'#CF987A',hair:'#2A211E',shirt:'#2F7C83',shirtHi:'#46979E',
+  pants:'#3A4560',pantsHi:'#50607F',sock:'#D9DCE2',outline:'#1E2530',
+  chair:'#232A33',chairHi:'#4B5664',seat:'#2B323C',back:'#111418',rim:'#9AA6B4',sky:'#CFE3EE',skyHi:'#E6F1F6',winFrame:'#F4F6F4'};
+
+/* ---------- body state ---------- */
+const BED={x0:-1.05,x1:1.12,y0:-0.52,y1:0.52,z:0,FZ:-0.48};
+const fresh=()=>({roll:0,pitch:0,yaw:0,shift:0,wob:0,sitT:0,legRoll:0,swing:0,pL:0,pR:0,liftL:0,liftR:0,sitS:0,shake:0,
+  push:0,pelvisX:0,px:-0.2,py:-0.17,pz:0,heading:0,lean:0,sway:0,lift:0,pullLeg:-1,grip:'front',footW:null,footUp:{L:0,R:0},handW:{L:[0,0,0],R:[0,0,0]},
+  legW:{L:0,R:0},drop:{L:0,R:0},tlift:{L:0,R:0},
+  arm:{L:{from:'side',to:'side',t:1},R:{from:'side',to:'side',t:1}}});
+let B=fresh();
+const FS=norm([0.22,0,1]), NS=norm([1,0,-0.22]);
+function frame(time){
+  let f=[-1,0,0], n=[0,0,1];
+  n=rot(n,f,(B.roll+B.shift)*D);
+  const ax=[0,1,0]; const pitch=B.pitch+(B.shake?Math.sin(time*0.045)*2.2*B.shake:0);
+  f=rot(f,ax,pitch*D); n=rot(n,ax,pitch*D);
+  f=rot(f,Z,(B.yaw+B.wob)*D); n=rot(n,Z,(B.yaw+B.wob)*D);
+  if(B.sitT>0){const t=B.sitT; f=norm(lerpV(f,FS,t)); n=norm(lerpV(n,NS,t)); n=norm(sub(n,mul(f,dot(n,f))));}
+  // sitting adjustments: forward lean, lateral sway (+ = toward his right), heading
+  if(B.lean){const l0=cross(f,n); f=rot(f,l0,B.lean*D); n=rot(n,l0,B.lean*D);}
+  if(B.sway){const a=B.sway*D; f=rot(f,n,a);}
+  if(B.heading){const a=B.heading*D; f=rot(f,Z,a); n=rot(n,Z,a);}
+  n=norm(sub(n,mul(f,dot(n,f))));
+  const l=cross(f,n); return {f,n,l};
+}
+function ik(S,Ht,pole,a=0.29,b=0.27){
+  const d=sub(Ht,S); let dl=len(d); const u=norm(d); dl=clamp(dl,0.06,(a+b)*0.998);
+  const ca=clamp((a*a+dl*dl-b*b)/(2*a*dl),-1,1), sa=Math.sqrt(1-ca*ca);
+  let w=sub(pole,S); w=norm(sub(w,mul(u,dot(w,u))));
+  return {E:add(S,add(mul(u,a*ca),mul(w,a*sa))),H:add(S,mul(u,dl))};
+}
+function armTarget(mode,s,c){
+  const S=c.S[s], f=c.f, n=c.n, l=c.l, hx=c.hx, hy=c.hy;
+  let fh=[f[0],f[1],0]; fh=len(fh)<0.2?[1,0,0]:norm(fh);
+  let lh=[l[0],l[1],0]; lh=len(lh)<0.2?[0,s,0]:norm(lh);
+  switch(mode){
+    case 'side':{const h=add(S,add(mul(f,-0.52),mul(l,s*0.08))); h[2]=Math.max(0.05,h[2]-0.07);
+      return {h,pole:add(S,add([0,0,-0.4],mul(l,s*0.25)))};}
+    case 'swing':{const dir=norm(add(add(mul(f,-0.72),mul(n,1.0*Math.cos(B.swing))),mul(l,Math.sin(B.swing)*0.95)));
+      return {h:add(S,mul(dir,0.7)),pole:add(S,mul(n,-0.3))};}
+    case 'curl':{const dir=norm(add(mul(f,-1),mul(n,0.85)));return {h:add(add(S,mul(dir,0.7)),mul(l,-s*0.06)),pole:add(S,mul(n,-0.4))};}
+    case 'poe':{const p=s>0?B.pL:B.pR, lift=s>0?B.liftL:B.liftR;
+      const Sp=atZ(S,0.04);
+      const h1=add(Sp,add(mul(fh,0.27+0.08*B.push),mul(lh,-s*0.05))); h1[2]=0.04;
+      const pole1=add(Sp,add([0,0,-0.6],mul(fh,-0.3)));
+      const h0=add(atZ(c.N,0.04),add(mul(fh,0.16),mul(lh,s*0.24))); h0[2]=0.04;
+      const pole0=add(S,add(mul(lh,s*0.6),[0,0,0.08]));
+      const h=lerpV(h0,h1,p); h[2]+=lift*0.08; return {h,pole:lerpV(pole0,pole1,p)};}
+    case 'hook':{const k=c.km; return {h:[k[0]-0.06,k[1]-0.15,0.05],pole:add(S,[0.08,0.1,0.4])};}
+    case 'sit':{const h=add(c.P,add(mul(hx,-0.07),mul(hy,s*0.27))); h[2]=0.03; return {h,pole:add(S,mul(n,-0.5))};}
+    case 'propF':{const h=add(c.P,add(mul(hx,0.2),mul(hy,s*0.25))); h[2]=0.03; return {h,pole:add(S,add(mul(n,-0.4),mul(hy,s*0.2)))};}
+    case 'propSide':{const h=add(c.P,add(mul(hx,-0.02),mul(hy,s*0.3))); h[2]=0.03; return {h,pole:add(S,add(mul(n,-0.4),[0,0,0.1]))};}
+    case 'world':{const k=s>0?'L':'R'; return {h:B.handW[k],pole:add(S,add(mul(n,-0.4),[0,0,0.15]))};}
+    case 'chair':{return {h:chairPoint(B.grip),pole:add(S,add(mul(n,-0.3),[0,0,0.3]))};}
+    case 'pullLeg':{const g=c.legs[B.pullLeg]; const h=lerpV(g.knee,g.hip,0.22); h[2]-=0.06; return {h,pole:add(S,add(mul(n,0.25),[0,0,0.35]))};}
+  }
+}
+function buildBody(time){
+  const {f,n,l}=frame(time);
+  const P=[B.px,B.py,0.11+B.pz+0.035*B.lift], N=add(P,mul(f,0.5-0.05*B.push));
+  const S={1:add(add(N,mul(f,-0.04)),mul(l,0.19)), '-1':add(add(N,mul(f,-0.04)),mul(l,-0.19))};
+  const XN=[-1,0,0], hd=B.heading*D, hx=rot([1,0,0],Z,hd), hy=rot([0,1,0],Z,hd);
+  const L=(dx,y,z,k=1)=>{const r=rot([0,y,z],XN,(B.legRoll+B.pelvisX*k)*D);return [P[0]+dx,P[1]+r[1],P[2]+r[2]];};
+  const rH=p=>add(P,rot(sub(p,P),Z,hd));
+  const legs={};
+  for(const s of [1,-1]){
+    const key=s>0?'L':'R';
+    let hip=L(0,s*0.1,0,1), knee=L(0.46,s*0.095,-0.035,0.6), ank=L(0.93,s*0.09,-0.05,0.35);
+    const up=rot([0,0,0.12],XN,(B.legRoll+B.pelvisX*0.35)*D); let toe=[ank[0]+0.03,ank[1]+up[1],ank[2]+up[2]];
+    hip=rH(hip); knee=rH(knee); ank=rH(ank); toe=rH(toe);
+    const fw=B.footW&&B.footW[key];
+    const ry=((fw?Math.atan2(fw[1]-hip[1],fw[0]-hip[0])/D:B.legW[key])-B.heading)*D;
+    if(ry){const rz=p=>add(hip,rot(sub(p,hip),Z,ry)); knee=rz(knee); ank=rz(ank); toe=rz(toe);}
+    const dr=B.drop[key];
+    if(dr>0){
+      const td=norm(sub(knee,hip)), th=norm([td[0],td[1],0]);
+      const toeRel=sub(toe,ank);
+      const sd=norm(lerpV(norm(sub(ank,knee)),[th[0]*0.12,th[1]*0.12,-1],dr));
+      ank=add(knee,mul(sd,0.47)); ank[2]=Math.max(ank[2],BED.FZ+0.06);
+      toe=add(ank,lerpV(toeRel,[th[0]*0.13,th[1]*0.13,-0.02],dr));
+    }
+    const tl=B.tlift?B.tlift[key]:0; if(tl){knee=add(knee,[0,0,0.08*tl]);ank=add(ank,[0,0,0.07*tl]);toe=add(toe,[0,0,0.07*tl]);}
+    const fu=B.footUp?B.footUp[key]:0;
+    if(fu>0){const fp=footPlate(s), lift=Math.sin(fu*Math.PI)*0.1; knee=add(knee,[0,0,lift]); const td=norm([knee[0]-hip[0],knee[1]-hip[1],0]);
+      ank=lerpV(ank,add(fp,[0,0,0.05]),fu); ank[2]+=lift*0.6; toe=add(ank,lerpV(sub(toe,ank),[td[0]*0.13,td[1]*0.13,0.0],fu));}
+    legs[s]={hip,knee,ank,toe,dr};
+  }
+  const km=lerpV(legs[1].knee,legs[-1].knee,0.5);
+  const c={P,N,f,n,l,S,km,hx,hy,legs};
+  const arms={};
+  for(const [s,key] of [[1,'L'],[-1,'R']]){
+    const A=B.arm[key], t=easeIO(clamp(A.t,0,1));
+    const a=armTarget(A.from,s,c), b=armTarget(A.to,s,c);
+    const h=lerpV(a.h,b.h,t), pole=lerpV(a.pole,b.pole,t);
+    arms[s]={S:S[s],...ik(S[s],h,pole)};
+  }
+  let Hc=add(add(N,mul(f,0.14)),mul(n,0.03)); Hc[2]=Math.max(Hc[2],0.105);
+  return {P,N,f,n,l,S,legs,arms,Hc};
+}
+
+/* ---------- drawing ---------- */
+function poly(pts,fill,stroke,lw){ctx.beginPath();pts.forEach((p,i)=>{const q=proj(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.lineJoin='round';ctx.stroke();}}
+function seg(a,b,col,w){const p=proj(a),q=proj(b);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke();}
+function ring(c,u,v,r,col,w,nseg=30){ctx.beginPath();for(let i=0;i<=nseg;i++){const a=i/nseg*Math.PI*2;const p=proj(add(c,add(mul(u,Math.cos(a)*r),mul(v,Math.sin(a)*r))));i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}
+  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();}
+
+function drawRoom(){
+  ctx.fillStyle=C.floor;ctx.fillRect(0,0,W,H);
+  const WY=1.35,F=BED.FZ;
+  poly([[-6,WY,F],[7,WY,F],[7,WY,4],[-6,WY,4]],C.wall);
+  poly([[-6,WY,F],[7,WY,F],[7,WY,F+0.12],[-6,WY,F+0.12]],C.base);
+  // window
+  poly([[-0.2,WY,0.35],[0.95,WY,0.35],[0.95,WY,1.35],[-0.2,WY,1.35]],C.winFrame);
+  poly([[-0.14,WY,0.41],[0.34,WY,0.41],[0.34,WY,1.29],[-0.14,WY,1.29]],C.sky);
+  poly([[0.41,WY,0.41],[0.89,WY,0.41],[0.89,WY,1.29],[0.41,WY,1.29]],C.sky);
+  poly([[-0.14,WY,1.0],[0.34,WY,1.29],[0.34,WY,1.12],[-0.14,WY,0.83]],C.skyHi);
+  // floor boards
+  ctx.globalAlpha=.25; for(let y=-2.4;y<WY;y+=0.32){seg([-6,y,F],[7,y,F],C.floorDark,1);} ctx.globalAlpha=1;
+}
+function drawBed(){
+  const {x0,x1,y0,y1,FZ}=BED, mz=-0.2, fz=-0.3;
+  // shadow
+  ctx.fillStyle='rgba(40,30,20,.18)';poly([[x0-0.05,y0-0.1,FZ],[x1+0.1,y0-0.1,FZ],[x1+0.1,y1+0.06,FZ],[x0-0.05,y1+0.06,FZ]],'rgba(40,30,20,.16)');
+  // headboard
+  poly([[x0-0.04,y0-0.02,FZ],[x0-0.04,y1+0.02,FZ],[x0-0.04,y1+0.02,0.5],[x0-0.04,y0-0.02,0.5]],C.head);
+  poly([[x0-0.04,y0-0.02,FZ],[x0-0.1,y0-0.02,FZ],[x0-0.1,y0-0.02,0.5],[x0-0.04,y0-0.02,0.5]],C.headDark);
+  poly([[x0-0.1,y0-0.02,0.5],[x0-0.04,y0-0.02,0.5],[x0-0.04,y1+0.02,0.5],[x0-0.1,y1+0.02,0.5]],C.headDark);
+  // legs
+  for(const [x,y] of [[x1-0.05,y0+0.05],[x1-0.05,y1-0.05],[x0+0.05,y0+0.05]]) seg([x,y,fz],[x,y,FZ],C.frameDark,0.045*SC);
+  // frame
+  poly([[x0,y0,fz],[x1,y0,fz],[x1,y0,mz],[x0,y0,mz]],C.frame);
+  poly([[x1,y0,fz],[x1,y1,fz],[x1,y1,mz],[x1,y0,mz]],C.frameDark);
+  // mattress
+  poly([[x0,y0,mz],[x1,y0,mz],[x1,y0,0],[x0,y0,0]],C.sheetSide,C.sheetEdge,1);
+  poly([[x1,y0,mz],[x1,y1,mz],[x1,y1,0],[x1,y0,0]],C.sheetEdge);
+  poly([[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0]],C.sheet,C.sheetEdge,1);
+  // pillow
+  const pc=[-0.82,-0.16];
+  const pil=z=>{const pts=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2;pts.push([pc[0]+Math.cos(a)*0.17,pc[1]+Math.sin(a)*0.3,z]);}return pts;};
+  poly(pil(0.0),C.pillowSide); poly(pil(0.05),C.pillow,C.sheetEdge,1);
+}
+/* ---------- wheelchair: pose from rear-wheel and caster gaps to the bed edge ---------- */
+// The chair faces Marcus. Its near front corner (caster) is the anchor: gF = caster gap to the bed edge,
+// xf = how far along the bed it sits; gR = rear-wheel gap. Rear farther out than the front = angled in.
+const CH0=()=>({gR:0.3,gF:0.25,xf:0.45,armR:0,footR:0,brakeR:0,brakeL:0,c:[0,0,0],u:[1,0,0],w:[0,1,0],h:0});
+let CH=CH0();
+function chairPose(){
+  const uy=clamp((CH.gR-CH.gF)/0.4,0,0.95), ux=-Math.sqrt(1-uy*uy), u=[ux,uy,0], w=[-uy,ux,0];
+  const Cf=[CH.xf,BED.y0-0.06-CH.gF,0];
+  CH.u=u; CH.w=w; CH.c=add(Cf,add(mul(u,-0.24),mul(w,0.2))); CH.h=Math.atan2(uy,ux);
+}
+const chairAngle=()=>Math.asin(clamp((CH.gR-CH.gF)/0.4,0,0.95))/D;
+// local chair point: du along forward, dw toward chair's left, absolute z
+const cAt=(du,dw,z)=>add([CH.c[0],CH.c[1],z],add(mul(CH.u,du),mul(CH.w,dw)));
+function chairPoint(name){
+  const F=BED.FZ;
+  switch(name){
+    case 'front': return cAt(0.12,-0.23,F+0.74);      // front of near armrest
+    case 'rear': return cAt(-0.16,-0.23,F+0.74);      // back of near armrest
+    case 'brakeR': return cAt(0.06,-0.33,F+0.47);
+    case 'brakeL': return cAt(0.06,0.33,F+0.47);
+    case 'arm': return cAt(0.0,-0.23,F+0.74);
+    case 'foot': return cAt(0.36,-0.1,F+0.16);
+    case 'seatFar': return cAt(0.1,0.15,F+0.53);
+    case 'seat': return cAt(-0.04,0,F+0.5);
+  }
+}
+const footPlate=s=>cAt(0.37,s*0.1,BED.FZ+0.15);
+function drawChair(pass,dRef){
+  chairPose();
+  const F=BED.FZ, u=CH.u, w=CH.w, Cc=CH.c, parts=[];
+  const at=(du,dw,z)=>cAt(du,dw,z);
+  const push=(d,fn)=>parts.push({d,fn});
+  const dep=p=>proj(p)[2];
+  for(const s of [1,-1]){
+    const wc=at(-0.12,s*0.29,F+0.31);
+    push(dep(wc),()=>{ring(wc,u,Z,0.3,C.chair,0.035*SC);ring(wc,u,Z,0.26,C.rim,0.012*SC);
+      for(let i=0;i<6;i++){const a=i/6*Math.PI;seg(add(wc,add(mul(u,Math.cos(a)*0.28),mul(Z,Math.sin(a)*0.28))),add(wc,add(mul(u,-Math.cos(a)*0.28),mul(Z,-Math.sin(a)*0.28))),'rgba(160,170,182,.55)',1);}
+      const hp=proj(wc);ctx.fillStyle=C.rim;ctx.beginPath();ctx.arc(hp[0],hp[1],0.03*SC,0,7);ctx.fill();});
+    const cc=at(0.24,s*0.2,F+0.065);
+    push(dep(cc),()=>{ring(cc,u,Z,0.06,C.chair,0.025*SC,16);seg(cc,at(0.22,s*0.2,F+0.45),C.chairHi,0.02*SC);
+      seg(at(0.2,s*0.2,F+0.5),at(0.36,s*0.16,F+0.13),C.chairHi,0.02*SC);});
+    // footplate (folds up)
+    const fold=s<0?CH.footR:0, fp=[at(0.31,s*0.02,F+0.13),at(0.31,s*0.18,F+0.13)];
+    const tip=v=>add(v,add(mul(u,0.12*Math.cos(fold*Math.PI/2)),mul(Z,0.12*Math.sin(fold*Math.PI/2))));
+    push(dep(at(0.37,s*0.1,F+0.13))+0.12,()=>poly([fp[0],fp[1],tip(fp[1]),tip(fp[0])],C.chairHi,C.chair,1));
+    // brake lever
+    const bk=s<0?CH.brakeR:CH.brakeL, base=at(0.02,s*0.33,F+0.4), ang=(115-70*bk)*D;
+    push(dep(base)-0.01,()=>{seg(base,add(base,add(mul(u,0.13*Math.cos(ang)),mul(Z,0.13*Math.sin(ang)))),bk>=1?'#C0392B':C.chairHi,0.018*SC);});
+    // armrest (near side swings up and back)
+    const sw=s<0?CH.armR:0, piv=at(-0.18,s*0.23,F+0.74), t=sw*100*D;
+    const front=add(piv,add(mul(u,0.32*Math.cos(t)),mul(Z,0.32*Math.sin(t))));
+    push(dep(at(-0.03,s*0.23,F+0.6))+(s>0?0.0:0.0),()=>{
+      seg(at(-0.18,s*0.23,F+0.5),piv,C.chairHi,0.02*SC);
+      if(sw<0.05)seg(at(0.12,s*0.23,F+0.5),at(0.12,s*0.23,F+0.74),C.chairHi,0.018*SC);
+      seg(add(piv,mul(u,-0.02)),front,C.chair,0.04*SC);});
+  }
+  push(dep(Cc)+0.12,()=>{poly([at(-0.21,-0.21,F+0.5),at(0.21,-0.21,F+0.5),at(0.21,0.21,F+0.5),at(-0.21,0.21,F+0.5)],C.seat,C.chairHi,1.5);});
+  push(dep(at(-0.21,0,F+0.7))+0.12,()=>{poly([at(-0.21,-0.21,F+0.52),at(-0.21,0.21,F+0.52),at(-0.24,0.21,F+0.92),at(-0.24,-0.21,F+0.92)],C.back,C.chairHi,1.5);
+    for(const s of [1,-1]) seg(at(-0.22,s*0.22,F+0.5),at(-0.27,s*0.22,F+0.98),C.chairHi,0.022*SC);});
+  parts.filter(p=>pass==='all'||(pass==='back'?p.d>dRef:p.d<=dRef)).sort((a,b)=>b.d-a.d).forEach(p=>p.fn());
+}
+function drawPatient(time,b=buildBody(time)){
+  const prims=[];
+  const cap=(a,c,r,col,hi,dz=0)=>prims.push({t:'c',a,b:c,r,col,hi,d:(proj(a)[2]+proj(c)[2])/2+dz});
+  // contact shadows on the mattress
+  const shadow=(a,c,r)=>{if(a[2]>0.3&&c[2]>0.3)return;if(a[1]<BED.y0||c[1]<BED.y0)return;const p=proj(atZ(a,0.002)),q=proj(atZ(c,0.002));ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);
+    ctx.strokeStyle='rgba(40,55,80,.10)';ctx.lineWidth=r*2*SC;ctx.lineCap='round';ctx.stroke();};
+  shadow(b.P,b.N,0.17);
+  for(const s of [1,-1]){const g=b.legs[s];if(g.dr>0)continue;shadow(g.hip,g.knee,0.09);shadow(g.knee,g.ank,0.07);}
+  cap(add(b.P,mul(b.f,0.04)),add(b.N,mul(b.f,-0.03)),0.135,C.shirt,C.shirtHi);
+  cap(b.S[1],b.S[-1],0.085,C.shirt,C.shirtHi);
+  cap(b.legs[1].hip,b.legs[-1].hip,0.105,C.pants,C.pantsHi);
+  cap(b.N,b.Hc,0.05,C.skin,C.skinHi);
+  // chest stripe: shows which way his front faces
+  const facing=-dot(b.n,CAMF);
+  if(facing>0.15) cap(add(add(b.P,mul(b.n,0.125)),mul(b.f,0.16)),add(add(b.N,mul(b.n,0.11)),mul(b.f,-0.1)),0.02,C.shirtHi,null,-0.08);
+  for(const s of [1,-1]){
+    const g=b.legs[s], a=b.arms[s];
+    cap(g.hip,g.knee,0.078,C.pants,C.pantsHi); cap(g.knee,g.ank,0.058,C.pants,C.pantsHi); cap(g.ank,g.toe,0.045,C.sock,'#EEF0F4');
+    cap(a.S,a.E,0.047,C.skin,C.skinHi); cap(a.S,lerpV(a.S,a.E,0.5),0.058,C.shirt,C.shirtHi,-0.005);
+    cap(a.E,a.H,0.041,C.skin,C.skinHi); cap(a.H,add(a.H,mul(norm(sub(a.H,a.E)),0.05)),0.04,C.skin,C.skinHi);
+  }
+  prims.push({t:'h',d:proj(b.Hc)[2],b}); headScreen=proj(b.Hc);
+  prims.sort((x,y)=>y.d-x.d);
+  for(const p of prims){
+    if(p.t==='c'){const A=proj(p.a),Q=proj(p.b),w=p.r*2*SC;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(Q[0],Q[1]);
+      ctx.strokeStyle=C.outline;ctx.lineWidth=w+2.4;ctx.stroke();ctx.strokeStyle=p.col;ctx.lineWidth=w;ctx.stroke();
+      if(p.hi){ctx.beginPath();ctx.moveTo(A[0],A[1]-w*0.18);ctx.lineTo(Q[0],Q[1]-w*0.18);ctx.strokeStyle=p.hi;ctx.lineWidth=w*0.38;ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;}}
+    else drawHead(p.b);
+  }
+}
+function drawHead(b){
+  const c=proj(b.Hc), r=0.105*SC;
+  ctx.beginPath();ctx.arc(c[0],c[1],r+1.2,0,7);ctx.fillStyle=C.outline;ctx.fill();
+  ctx.beginPath();ctx.arc(c[0],c[1],r,0,7);ctx.fillStyle=C.skin;ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(c[0],c[1],r,0,7);ctx.clip();
+  const hc=proj(add(add(b.Hc,mul(b.n,-0.05)),mul(b.f,0.035)));
+  ctx.beginPath();ctx.arc(hc[0],hc[1],r*0.98,0,7);ctx.fillStyle=C.hair;ctx.fill();ctx.restore();
+  const facing=-dot(b.n,CAMF);
+  if(facing>-0.1){
+    for(const s of [1,-1]){const e=proj(add(add(add(b.Hc,mul(b.n,0.09)),mul(b.l,s*0.036)),mul(b.f,0.012)));
+      ctx.beginPath();ctx.arc(e[0],e[1],Math.max(1.4,0.011*SC),0,7);ctx.fillStyle=C.outline;ctx.fill();}
+  }
+}
+/* ---------- HUD in canvas ---------- */
+function hudBox(x,y,w,h){ctx.fillStyle='rgba(255,255,255,.9)';ctx.strokeStyle='rgba(23,32,43,.15)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h,10);ctx.fill();ctx.stroke();}
+function drawRollGauge(){
+  const w=Math.min(190,W*0.42), h=w*0.66, x=12, y=12; hudBox(x,y,w,h);
+  const cx=x+w/2, cy=y+h-16, r=w*0.38;
+  ctx.lineCap='butt';
+  ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,0);ctx.strokeStyle='#E3E8EF';ctx.lineWidth=12;ctx.stroke();
+  const tz=(a0,a1,col)=>{ctx.beginPath();ctx.arc(cx,cy,r,a0,a1);ctx.strokeStyle=col;ctx.lineWidth=12;ctx.stroke();};
+  const g=th=>-Math.PI/2-th*D*(90/90); // th positive -> left
+  tz(Math.PI,g(80),'#1E7044'); tz(g(-80),0,'#1E7044');
+  // amplitude trace
+  const A=Math.min(90,R.peakAbs); ctx.globalAlpha=.25; tz(g(A),g(-A),'#2C5C9C'); ctx.globalAlpha=1;
+  const a=g(clamp(B.roll,-90,90));
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*(r+8),cy+Math.sin(a)*(r+8));ctx.strokeStyle='#17202B';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,4,0,7);ctx.fillStyle='#17202B';ctx.fill();
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.fillStyle='#5A6677';ctx.textAlign='left';ctx.fillText('L',x+8,cy+2);ctx.textAlign='right';ctx.fillText('R',x+w-8,cy+2);
+  ctx.textAlign='center';ctx.fillText('TRUNK ROLL',cx,y+14);
+  const wd=R.window;
+  if(wd){ctx.fillStyle='#9C5A06';ctx.font='800 13px "JetBrains Mono", monospace';ctx.fillText(wd>0?'← THROW':'THROW →',cx,cy-r*0.42);}
+}
+function drawPullTiming(){
+  const w=Math.min(310,W*0.62), h=70, x=12, y=12; hudBox(x,y,w,h);
+  const bx=x+12, bw=w-24, by=y+30, bh=14, X=t=>bx+clamp(t/FT.end,0,1)*bw;
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.textAlign='left';ctx.fillStyle='#5A6677';ctx.fillText('MOMENTUM · THROW → then DRAG ↓',bx,y+18);
+  ctx.fillStyle='#E3E8EF';ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle='#3C8A5E';ctx.fillRect(X(FT.w0),by,X(FT.w1)-X(FT.w0),bh);
+  ctx.fillStyle='#1E7044';ctx.fillRect(X(FT.p0),by,X(FT.p1)-X(FT.p0),bh);
+  // momentum curve
+  ctx.beginPath();for(let i=0;i<=40;i++){const t=i/40*FT.end;const px=X(t),py=by+bh-momAt(t)*bh;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+  ctx.strokeStyle='#2C5C9C';ctx.lineWidth=2;ctx.stroke();
+  const t=SU.tThrow?(gnow()-SU.tThrow)/1000:-1;
+  if(t>=0&&t<FT.end){ctx.fillStyle='#17202B';ctx.fillRect(X(t)-1.5,by-5,3,bh+10);}
+  ctx.font='700 11px "JetBrains Mono", monospace';ctx.fillStyle=down.has('b')?'#23804F':'#B73C34';
+  ctx.fillText(down.has('b')?'BICEPS PULLING':'HOLD B',bx,y+h-10);
+  ctx.textAlign='right';ctx.fillStyle='#5A6677';ctx.fillText(SU.dragged||t<0||t>=FT.end?'ready to throw →':'drag ↓ in the green',bx+bw,y+h-10);
+}
+function drawLadderNote(t){
+  const a=clamp(t,0,1); ctx.globalAlpha=a;
+  const x=BED.x1+0.02, ys=[-0.3,0.3];
+  ctx.setLineDash([6,5]); poly([[x,ys[0],0],[x,ys[1],0],[x,ys[1],0.7],[x,ys[0],0.7]],null,'#B73C34',2.5); ctx.setLineDash([]);
+  const p=proj([x,0,0.82]); ctx.font='700 13px "JetBrains Mono", monospace'; const txt='✕ NO LOOP LADDER'; const tw=ctx.measureText(txt).width;
+  ctx.fillStyle='#B73C34'; ctx.beginPath(); ctx.roundRect(p[0]-tw/2-10,p[1]-14,tw+20,26,13); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(txt,p[0],p[1]+4);
+  ctx.globalAlpha=1;
+}
+let confetti=[];
+function burst(){if(RM)return;const cols=['#2C5C9C','#9C5A06','#1E7044','#E2E8F0','#B73C34'];
+  const n=160;
+  for(let i=0;i<n;i++)confetti.push({x:W*Math.random(),y:-20-Math.random()*H*0.5,vx:(Math.random()-.5)*60,vy:60+Math.random()*120,r:Math.random()*6,w:4+Math.random()*5,c:cols[i%cols.length],s:(Math.random()-.5)*8});}
+function drawConfetti(dt){for(const p of confetti){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.s*dt;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);ctx.restore();}
+  confetti=confetti.filter(p=>p.y<H+20);}
+
+/* ---------- tweens ---------- */
+const tweens=[];
+function tween(obj,key,to,dur,ease=easeIO){
+  for(let i=tweens.length-1;i>=0;i--)if(tweens[i].obj===obj&&tweens[i].key===key){tweens[i].res();tweens.splice(i,1);}
+  return new Promise(res=>tweens.push({obj,key,from:obj[key],to,dur,t:0,ease,res}));
+}
+function stepTweens(dt){for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];w.t+=dt;const k=Math.min(1,w.t/w.dur);w.obj[w.key]=w.from+(w.to-w.from)*w.ease(k);if(k>=1){tweens.splice(i,1);w.res();}}}
+let GT=0; const gnow=()=>GT; const WAITS=[];
+const wait=ms=>new Promise(r=>WAITS.push({t:GT+ms,r}));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setArm(side,mode,dur=0.6){const A=B.arm[side]; if(A.to===mode&&A.t>=1)return Promise.resolve();
+  A.from=A.t>=0.5?A.to:A.from; A.to=mode; A.t=0; return tween(A,'t',1,dur,x=>x);}
+
+/* ---------- UI helpers ---------- */
+const $=id=>document.getElementById(id);
+const panel=$('panel'), modal=$('modal'), modalCard=$('modalCard'), callout=$('callout');
+const STEPS=['Strategy','Roll','Elbows','Next move','Crawl','Leg hook','Sit up'];
+function renderSteps(cur){ const list=G.level===3?STEPS3:G.level===2?STEPS2:STEPS; $('steps').innerHTML=list.map((s,i)=>`<li class="${i<cur?'ok':i===cur?'now':''}"${i===cur?' aria-current="step"':''}><b aria-hidden="true">${i<cur?'✓':i+1}</b>${s}<span class="sr-only">${i<cur?', completed':i===cur?', current step':', not started'}</span></li>`).join(''); }
+let calloutTimer=0;
+function say(text,kind='',ms=1400){announce(text);callout.textContent=text;callout.className='callout '+kind;callout.hidden=false;clearTimeout(calloutTimer);calloutTimer=setTimeout(()=>callout.hidden=true,ms);}
+function announce(t){const l=$('liveLog');if(l)l.textContent=t;}
+let lastFocus=null;
+function openModal(html){modalCard.innerHTML=html;modal.hidden=false;const h=modalCard.querySelector('h2');if(h){h.id='modalH';h.tabIndex=-1;h.focus();}}
+function closeModal(){modal.hidden=true;focusView();}
+function focusView(){ if(!modal.hidden)return; const h=panel.querySelector('h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true});} }
+modal.addEventListener('keydown',e=>{ if(e.key!=='Tab')return; const f=[...modalCard.querySelectorAll('button,select,[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled); if(!f.length)return;
+  const i=f.indexOf(document.activeElement); if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus();} else if(!e.shiftKey&&(i===f.length-1||i===-1)){e.preventDefault();f[0].focus();} });
+const keysHTML=list=>`<div class="keys">${list.map(([k,label,txt])=>`<span><kbd data-k="${k}">${label}</kbd>${txt}</span>`).join('')}</div>`;
+function coach(text){const c=$('coach');if(c)c.innerHTML=text;}
+function meter(pct,label){const m=$('meterFill');if(m)m.style.width=Math.round(clamp(pct,0,1)*100)+'%';const l=$('meterVal');if(l)l.textContent=label;}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ---------- game state ---------- */
+const newStats=()=>({wrong:0,throws:0,perfect:0,throws2:0,drags:0,perfDrags:0,lifts:0,perfLifts:0,falls:0,drops:0,pulls:0,syncs:0,losses:0,t0:performance.now()});
+const G={paused:false,speed:1,state:'intro',level:1,busy:false,ladderT:0,dir:1,stats:newStats(),last:null};
+const R={th:0,v:0,peakAbs:0,lastV:0,lastThrow:0,swingT:0,window:0};
+
+/* ---------- questions ---------- */
+const Q={
+  q1:{step:0,eyebrow:'Decision 1 · Strategy',title:'How should Marcus get to sitting?',
+    prompt:'Marcus is lying supine in his bed at home. His wheelchair is parked beside his bed. He wants to come up to sitting on his own.',
+    choices:[
+      {id:'ladder',text:'Pull up using a loop ladder.',fb:'<strong>There’s no loop ladder here.</strong> Look at the foot of the bed: nothing is attached. Someone who uses a loop ladder has to plan ahead and place the loops when they get into bed at night. Marcus needs a method that works with what he has this morning.',act:'ladder'},
+      {id:'situp',text:'Sit straight up, like a sit-up.',fb:'<strong>He can’t curl up like a sit-up.</strong> His abdominals and hip flexors are paralyzed. He lifts his head and shoulders, then falls back.</p><p>Chapter 9 does describe ways to come to sitting from supine at C6, such as supine on elbows with the elbows “locked,” or very strong elbow flexors with the hands stabilized in his pockets. Today, practice the method that walks on the elbows.',act:'situp'},
+      {id:'hob',text:'Raise the head of the bed, then swing his legs off.',fb:'<strong>His home bed is flat.</strong> It has no head elevation or controls. A hospital bed helps in rehab, but it won’t be there when he wakes up at home.'},
+      {id:'help',text:'Call his roommate to lift him up.',fb:'<strong>The goal is independence.</strong> At C6, coming to sitting can range from some assist to independent. Marcus has fully innervated biceps and deltoids, so he is working toward doing this himself.'},
+      {id:'ok',ok:true,text:'Roll to prone, walk on his elbows toward his legs, hook his legs, and pull up to sitting.',fb:'<strong>Right. This is coming to sitting by walking on the elbows.</strong> He doesn’t need equipment, extreme shoulder hyperextension, or full elbow extension, so it may also put less stress on his shoulders. First he rolls supine to prone using momentum and gets onto his elbows.'}
+    ],next:'roll'},
+  q2:{step:3,eyebrow:'Decision 2 · Next move',title:'What should Marcus do next?',
+    prompt:'Marcus is stable in prone on elbows (Fig. 9-10A), with his elbows directly under his shoulders.',
+    choices:[
+      {id:'push',text:'Push up through straight arms into prone on hands.',fb:'<strong>That isn’t the next step of this method.</strong> Without triceps, Marcus has no active elbow extension to push up in prone. Coming to sitting by walking on the elbows starts from prone on elbows.'},
+      {id:'back',text:'Roll back to supine and try to sit up from there.',fb:'<strong>That undoes his progress.</strong> He has just rolled to prone and propped on his elbows, the starting position for this method.'},
+      {id:'ankles',text:'Reach back and grab his ankles to pull himself toward them.',fb:'<strong>His legs are out of reach.</strong> With no active finger flexors he couldn’t grasp them anyway. He has to walk his elbows around until his trunk is about 90° to his legs first.'},
+      {id:'ok',ok:true,text:'Walk his elbows to one side, toward his legs.',fb:'<strong>Yes.</strong> He shifts his weight to one side and then the other, moving the unweighted elbow each time. When his trunk won’t laterally flex any further, he pushes with his elbows to roll his pelvis from prone toward side-lying, then keeps walking his elbows toward his legs.'}
+    ],next:'crawl'},
+  q3:{step:5,eyebrow:'Decision 3 · Leg hook',title:'How should he hook his legs?',
+    prompt:'Marcus’s trunk is about 90° to his legs (Fig. 9-10D). He will shift onto the elbow farthest from his legs and lift the unweighted arm. How should he use that arm?',
+    choices:[
+      {id:'grip',text:'Grip his pant leg with his finger flexors and pull.',fb:'<strong>He has no active grip.</strong> Finger flexors are innervated at C8. A tenodesis grasp is far too weak to pull his body weight.'},
+      {id:'tri',text:'Hook his hand under his knee and push with his triceps.',fb:'<strong>Triceps aren’t available.</strong> They are innervated at C7, so at C6 Marcus has no active elbow extension.'},
+      {id:'hip',text:'Use his hip flexors to draw his knees up toward his chest.',fb:'<strong>His legs can’t help.</strong> With a complete C6 injury, his hip flexors (L2–L3) are paralyzed.'},
+      {id:'ok',ok:true,text:'Place his forearm behind his knees or thighs and pull with his biceps (elbow flexors).',fb:'<strong>Correct.</strong> At C6, fully innervated biceps allow a stronger pull using elbow flexion. With his forearm stabilized behind his knees or thighs, he will repeatedly pull on his legs while throwing his head toward them.'}
+    ],next:'sit'}
+};
+function showQuestion(key){
+  const q=Q[key]; G.state=key; G.busy=false; renderSteps(q.step);
+  const ch=shuffle(q.choices);
+  panel.innerHTML=`<p class="eyebrow">${q.eyebrow}</p><h2>${q.title}</h2><p class="lede">${q.prompt}</p>
+    <div class="choices">${ch.map((c,i)=>`<button type="button" class="choice" id="ch-${key}-${c.id}" data-id="${c.id}"><span class="letter">${'ABCDE'[i]}</span><span>${c.text}</span></button>`).join('')}</div>
+    <div class="feedback" id="fb" hidden></div>`;
+  panel.querySelectorAll('.choice').forEach(btn=>btn.addEventListener('click',()=>choose(key,btn)));
+  focusView();
+}
+async function choose(key,btn){
+  if(G.busy)return; const q=Q[key], c=q.choices.find(x=>x.id===btn.dataset.id), fb=$('fb');
+  if(c.ok){
+    btn.classList.add('right'); btn.insertAdjacentHTML('beforeend','<span class="sr-only">, correct answer</span>'); panel.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+    announce('Correct. '+c.text);
+    fb.className='feedback good'; fb.hidden=false; fb.setAttribute('role','status'); fb.innerHTML=`<p>${c.fb}</p><button type="button" class="btn" id="goNext">Continue</button>`;
+    $('goNext').addEventListener('click',()=>Q[q.next]?showQuestion(q.next):START[q.next]()); $('goNext').focus(); return;
+  }
+  G.stats.wrong++; if(!btn.classList.contains('tried'))btn.insertAdjacentHTML('beforeend','<span class="sr-only">, tried, incorrect</span>'); btn.classList.add('tried');
+  fb.hidden=true;
+  if(c.act==='situp'){G.busy=true; say('Marcus tries to curl up…','warn',2200); await failSitUp(); G.busy=false;}
+  if(c.act==='ladder'){G.ladderT=3.2; say('No loop ladder attached','bad',2000);}
+  fb.className='feedback bad'; fb.hidden=false; fb.innerHTML=`<p>${c.fb}</p><p class="muted">Pick another strategy.</p>`; announce('Not this one. '+fb.textContent);
+}
+async function failSitUp(){
+  setArm('L','curl',0.45); setArm('R','curl',0.45);
+  await tween(B,'pitch',21,0.85,easeOut); B.shake=RM?0:1; await wait(650); B.shake=0;
+  setArm('L','side',0.4); setArm('R','side',0.4);
+  await tween(B,'pitch',0,0.32,easeIn); await tween(B,'pitch',2,0.08,easeOut); await tween(B,'pitch',0,0.12);
+}
+
+/* ---------- Figure 9-10 sequence ---------- */
+const FIG=[['A','Prone on elbows'],['B','Walk the elbows to the side until the trunk won’t laterally flex any further'],['C','Roll the pelvis from prone toward side-lying'],
+  ['D','Walk the elbows toward the legs'],['E','Hook an arm around the thighs'],['F','Walk the supporting elbow toward the legs'],
+  ['G','Plant the palm on the mat'],['H','Rock the body into position over the legs'],['I','Push the torso upright']];
+const figHTML=cur=>{const ci=cur==='Z'?FIG.length:FIG.findIndex(f=>f[0]===cur);return `<div class="fig"><p class="fig-h" id="figH">Figure 9-10 · Coming to sitting by walking on elbows</p><ol aria-labelledby="figH">${FIG.map(([l,t],i)=>`<li class="${i<ci?'ok':i===ci?'now':''}"${i===ci?' aria-current="step"':''}><b aria-hidden="true">${i<ci?'✓':l}</b><span>Step ${l}: ${t}<span class="sr-only">${i<ci?', completed':i===ci?', current step':', not started'}</span></span></li>`).join('')}</ol></div>`;};
+function drillPanel({step,eyebrow,title}){
+  renderSteps(step);
+  panel.innerHTML=`<p class="eyebrow">${eyebrow}</p><h2>${title}</h2>
+    <div class="nowbox" id="nowbox"></div>
+    <div class="meter-row"><div class="lab"><span id="meterLab">This step</span><span id="meterVal">0%</span></div><div class="meter"><i id="meterFill"></i></div></div>
+    <div class="coach" id="coach" aria-live="polite"></div><div id="figwrap"></div>`;
+  focusView();
+}
+// a phase: {fig, title, html, keys:[[k,label,txt]...]}
+function showPhase(ph){
+  const nb=$('nowbox'); if(!nb)return;
+  nb.innerHTML=`<p class="now-h"><span class="tag">${ph.fig}</span>${ph.title}</p><p>${ph.html}</p>${ph.keys?`<div class="seq">${ph.keys.map((s,j)=>`<span class="s ${ph.cur===j?'now':''}"><kbd data-k="${s[0]}">${s[1]}</kbd>${s[2]}</span>`).join('')}</div>`:''}`;
+  $('figwrap').innerHTML=figHTML(ph.fig);
+  document.querySelectorAll('#nowbox kbd').forEach(el=>el.classList.toggle('down',down.has(el.dataset.k)));
+}
+
+/* ---------- motor stages ---------- */
+function stagePanel({step,eyebrow,title,body,keys,meterLabel,extra=''}){
+  renderSteps(step);
+  panel.innerHTML=`<p class="eyebrow">${eyebrow}</p><h2>${title}</h2>${body}${keys}${extra}
+    <div class="meter-row"><div class="lab"><span>${meterLabel}</span><span id="meterVal">0%</span></div><div class="meter"><i id="meterFill"></i></div></div>
+    <div class="coach" id="coach" aria-live="polite"></div>`;
+  focusView();
+}
+const START={
+  roll(){
+    openModal(`<p class="eyebrow">Skill 1 · Roll supine to prone using momentum</p><h2>Build momentum to roll</h2>
+      <p>Marcus swings his head and arms forcefully to one side and then the other. His trunk rocks from supine with each swing. As his trunk falls back toward supine, he adds momentum by throwing his head and arms again, until he has enough momentum to roll.</p>
+      <div class="fact"><span class="k">Arm position without triceps</span>If he threw his arms in an arc perpendicular to the mat, his elbows would flex. Instead he swings them in an arc about 45° above the plane of his body, with shoulders externally rotated and forearms supinated to help keep the elbows extended. At the end of each swing he can reach, protracting his scapulae to add momentum.</div>
+      ${keysHTML([['ArrowLeft','←','throw head and arms left'],['ArrowRight','→','throw head and arms right']])}
+      <p class="muted">Throw as his trunk falls back toward supine, when the <b>THROW</b> prompt lights up. Push past 80° to roll over.</p>
+      <button type="button" class="btn" id="mGo">Start rolling</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal(); G.state='roll'; R.th=0;R.v=0;R.peakAbs=0;R.window=0; setArm('L','swing',0.5); setArm('R','swing',0.5);
+      stagePanel({step:1,eyebrow:'Skill 1 · Roll supine to prone',title:'Rock, rock, roll',
+        body:`<ol class="steps-list"><li>Swing head and arms forcefully to one side.</li><li>As his trunk falls back toward supine, throw the other way.</li><li>Keep the throws synchronized until he tips past 80°.</li></ol>`,
+        keys:keysHTML([['ArrowLeft','←','throw left'],['ArrowRight','→','throw right']]),meterLabel:'Roll momentum'});
+      coach('Press ← or → to make the first throw.');});
+  },
+  poe(){
+    openModal(`<p class="eyebrow">Skill 2 · Prone on elbows, from prone with shoulders abducted</p><h2>Walk the elbows in</h2>
+      <p>Marcus is prone with his shoulders abducted to 90° and externally rotated, and his elbows flexed to about 90°. He shifts his weight to one side, then horizontally adducts and shrugs the opposite shoulder, so the unweighted elbow moves a short distance in. He repeats this until both elbows are directly under his shoulders.</p>
+      ${keysHTML([['ArrowLeft','←','shift left · right elbow moves in'],['ArrowRight','→','shift right · left elbow moves in']])}
+      <p class="muted">Alternate ← and →. An elbow can only move once his weight is off it. The first moves are the hardest, while his trunk is still on the mat.</p>
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal(); G.state='poe'; G.last=null;
+      stagePanel({step:2,eyebrow:'Skill 2 · Prone on elbows',title:'Elbows under shoulders',
+        body:`<p>Alternate weight shifts until both elbows are directly under his shoulders.</p>`,
+        keys:keysHTML([['ArrowLeft','←','shift left'],['ArrowRight','→','shift right']]),meterLabel:'Elbows under shoulders'});
+      coach('Shift left or right to start.');});
+  },
+  crawl(){
+    openModal(`<p class="eyebrow">Skill 3 · Walk on elbows (Fig. 9-10 B–D)</p><h2>Walk the elbows toward his legs</h2>
+      <p><b>B.</b> He walks his elbows to one side by shifting his weight first to one side and then the other, moving the unweighted elbow each time, until his trunk won’t laterally flex any further.</p>
+      <p><b>C.</b> With his elbows stabilized on the mat, he pushes with them (shoulder flexion and scapular protraction). This pushes his trunk back toward his pelvis, and his pelvis starts to roll from prone toward side-lying.</p>
+      <p><b>D.</b> He keeps walking on his elbows until his trunk is about 90° to his legs.</p>
+      ${keysHTML([['ArrowLeft','←','shift onto left elbow'],['ArrowDown','↓','move unweighted elbow'],['ArrowRight','→','shift onto right elbow'],['ArrowUp','↑','hold · push with elbows']])}
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal(); G.state='crawl'; Object.assign(CR,{phase:'B',i:0,moves:0,push:0});
+      drillPanel({step:4,eyebrow:'Skill 3 · Walk on elbows',title:'Around toward his legs'});
+      crawlPhase(); coach('Start with ← to shift his weight onto his left elbow.');});
+  },
+  sit(){
+    openModal(`<p class="eyebrow">Skill 4 · Pull to long sitting (Fig. 9-10 E–I)</p><h2>Hook, pull, plant, rock, push</h2>
+      <p><b>E.</b> Shift onto the elbow farthest from his legs, lift the unweighted arm, and hook the forearm behind his knees or thighs.</p>
+      <p><b>F.</b> Repeatedly pull on his legs while throwing his head toward them. The pull and head throw should be forceful and abrupt to gain maximal momentum. With each pull, drag the supporting elbow closer to his legs, timed to the peak of that momentum.</p>
+      <p><b>G.</b> Shift weight off the supporting elbow, internally rotate that shoulder, and plant the palm on the mat.</p>
+      <p><b>H.</b> Push with the planted arm and pull with the hooked arm to rock his pelvis flat and his trunk over his legs.</p>
+      <p><b>I.</b> Place both palms on the mat and push his torso upright.</p>
+      ${keysHTML([['b','B','hold · biceps pull'],['ArrowRight','→','throw head toward legs'],['ArrowDown','↓','move or place an arm'],['ArrowUp','↑','push']])}
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal(); G.state='sit'; Object.assign(SU,{phase:'E1',s:0,cnt:0,push:0,lastT:0,warned:0,fp:0,tThrow:0,dragged:false}); B.sitS=0;
+      drillPanel({step:6,eyebrow:'Skill 4 · Pull to long sitting',title:'Up over his legs'});
+      sitPhase(); coach('Press ← to shift his weight onto his left elbow, the one farthest from his legs.');});
+  }
+};
+
+/* --- roll --- */
+function rollKey(k){
+  if(k!=='ArrowLeft'&&k!=='ArrowRight')return;
+  const dir=k==='ArrowLeft'?1:-1, now=gnow(); G.stats.throws++;
+  const atRest=Math.abs(R.th)<4&&Math.abs(R.v)<15, vDir=R.v*dir; let q=0;
+  if(atRest){q=0.7;say('First throw. Now catch the swing back.','',1400);}
+  else if(vDir<-30){R.v*=0.45;say('Too early. Wait for the end of the swing.','bad');coach('That throw fought the swing and took away his momentum. Wait until his trunk starts falling back toward supine, then throw toward the side it’s falling to.');}
+  else if(R.th*dir>10){q=0.3;say('Late. Throw as he falls back toward supine.','warn');coach('Late throw. Throw as his trunk starts to fall back, not after it has already swung past center.');}
+  else{const pk=clamp((Math.abs(R.th)/Math.max(R.peakAbs,1)-0.3)/0.55,0,1);q=0.55+0.45*pk;
+    if(q>0.85){G.stats.perfect++;say('Perfect timing','good',900);coach('Perfect. He added momentum just as his trunk started falling back.');}
+    else{say('Good throw','good',900);coach('Good. Throwing a little earlier, right at the end of the swing, adds even more.');}}
+  if(q){const A=Math.max(Math.abs(R.th),R.peakAbs*0.97)+17*q;R.v=dir*4*Math.sqrt(Math.max(0,A*A-R.th*R.th));R.swingT=dir*0.95;R.lastThrow=now;}
+}
+function rollUpdate(dt,now){
+  const a=-16*R.th-0.45*R.v; R.v+=a*dt; R.th+=R.v*dt;
+  if(Math.sign(R.v)!==Math.sign(R.lastV)&&Math.abs(R.th)>2)R.peakAbs=Math.abs(R.th);
+  R.lastV=R.v; R.peakAbs=Math.max(R.peakAbs*Math.exp(-0.15*dt),Math.abs(R.th));
+  B.roll=R.th; B.legRoll=R.th*0.5;
+  const target=(now-R.lastThrow<380)?R.swingT:clamp(R.v/220,-0.45,0.45);
+  B.swing+=(target-B.swing)*Math.min(1,dt*11);
+  R.window=(Math.abs(R.th)>6&&Math.abs(R.th)>0.6*R.peakAbs&&R.v*Math.sign(R.th)<30)?-Math.sign(R.th):0;
+  meter(Math.min(1,R.peakAbs/80),Math.round(Math.min(80,R.peakAbs))+'° of 80°');
+  if(Math.abs(R.th)>=80)completeRoll();
+}
+async function completeRoll(){
+  G.state='rolling'; R.window=0; const dir=Math.sign(R.th); G.dir=dir; meter(1,'80° · rolled');
+  say('Over he goes!','good',1600); coach('He has the momentum. His trunk rolls over and his legs follow.');
+  B.pL=0;B.pR=0; setArm('L','poe',1.1); setArm('R','poe',1.1); tween(B,'swing',0,0.6);
+  tween(B,'roll',dir*180,1.05,easeOut); await tween(B,'legRoll',dir*180,1.45,easeIO);
+  B.roll=dir*180; await wait(450); START.poe();
+}
+/* --- prone on elbows --- */
+async function poeKey(k){
+  if(k!=='ArrowLeft'&&k!=='ArrowRight')return;
+  if(G.busy){say('Let the weight shift finish','warn',900);return;}
+  if(G.last===k){say('Shift to the other side first','bad');coach('That elbow is still bearing his weight, so he can’t move it. Shift the other way to unweight it.');return;}
+  const left=k==='ArrowLeft', key=left?'pR':'pL', lift=left?'liftR':'liftL';
+  if(B[key]>=1){say('That elbow is already under his shoulder','warn');G.last=k;return;}
+  G.busy=true; G.last=k;
+  coach(left?'Weight shifts left. He horizontally adducts and shrugs his right shoulder, and the right elbow inches in.':'Weight shifts right. He horizontally adducts and shrugs his left shoulder, and the left elbow inches in.');
+  await tween(B,'shift',left?-7:7,0.2);
+  tween(B,lift,1,0.15); const nv=Math.min(1,B[key]+0.25);
+  tween(B,'pitch',26*((nv+(left?B.pL:B.pR))/2),0.32);
+  await tween(B,key,nv,0.32); await tween(B,lift,0,0.14);
+  const pct=(B.pL+B.pR)/2; meter(pct,Math.round(pct*100)+'%');
+  G.busy=false;
+  if(B.pL>=1&&B.pR>=1){G.state='poeDone';await tween(B,'shift',0,0.3);say('Prone on elbows','good',1500);coach('Stable in prone on elbows, elbows directly under his shoulders.');await wait(700);showQuestion('q2');}
+}
+
+/* --- walk on elbows: Fig 9-10 B, C, D --- */
+const CR={phase:'B',i:0,moves:0,push:0};
+const WALK=[['ArrowLeft','←','shift onto L elbow'],['ArrowDown','↓','move R elbow'],['ArrowRight','→','shift onto R elbow'],['ArrowDown','↓','move L elbow']];
+const CRN={B:6,D:6}, YAW_B=-42, YAW_D=-85;
+function crawlPhase(){
+  if(CR.phase==='C'){
+    showPhase({fig:'C',title:'Roll the pelvis toward side-lying',html:'His trunk won’t laterally flex any further. Hold ↑ to push with his elbows stabilized on the mat. Shoulder flexion and scapular protraction push his trunk back toward his pelvis, and his pelvis slowly starts to roll from prone toward side-lying. Letting go early lets it settle back.',
+      keys:[['ArrowUp','↑','hold · push with elbows']],cur:0});
+    $('meterLab').textContent='Pelvis roll'; meter(CR.push,Math.round(CR.push*100)+'%');
+  } else {
+    const B_=CR.phase==='B';
+    showPhase({fig:CR.phase,title:B_?'Walk the elbows to the side':'Walk the elbows toward his legs',
+      html:B_?'Shift his weight to one side, then move the unweighted elbow. Repeat until his trunk won’t laterally flex any further.':'Keep shifting and moving the unweighted elbow until his trunk is about 90° to his legs.',
+      keys:WALK,cur:CR.i%4});
+    $('meterLab').textContent=B_?'Lateral flexion':'Trunk angle to legs';
+    const n=CRN[CR.phase]; meter(CR.moves/n,Math.round(CR.moves/n*100)+'%');
+  }
+}
+async function crawlKey(k){
+  if(CR.phase==='C'){if(k!=='ArrowUp')say('Hold ↑ to push with his elbows','warn',1100);return;}
+  if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(k))return;
+  if(G.busy)return;
+  const want=WALK[CR.i%4];
+  if(k!==want[0]){say('Next: '+want[1]+' '+want[2],'bad');coach('Shift his weight first, then move the elbow that’s now unweighted: ← shift onto the left elbow, ↓ move the right elbow, → shift onto the right elbow, ↓ move the left elbow.');return;}
+  G.busy=true; const ph=CR.i%4;
+  if(ph===0){coach('Weight shifts onto his left elbow. His right elbow is unweighted.');tween(B,'liftR',1,0.18);await tween(B,'shift',-7,0.2);}
+  else if(ph===2){coach('Weight shifts onto his right elbow. His left elbow is unweighted.');tween(B,'liftL',1,0.18);await tween(B,'shift',7,0.2);}
+  else{
+    CR.moves++; const n=CRN[CR.phase], a0=CR.phase==='B'?0:YAW_B, a1=CR.phase==='B'?YAW_B:YAW_D;
+    coach(ph===1?'He moves the unweighted right elbow, and his trunk curves toward his legs.':'He moves the unweighted left elbow and sets it down.');
+    tween(B,'shift',0,0.3); tween(B,ph===1?'liftR':'liftL',0,0.3);
+    await tween(B,'yaw',lerp(a0,a1,CR.moves/n),0.34);
+  }
+  CR.i++; G.busy=false;
+  const n=CRN[CR.phase];
+  if(CR.moves>=n){
+    if(CR.phase==='B'){CR.phase='C';CR.i=0;CR.moves=0;CR.push=0;say('His trunk won’t laterally flex any further','',1800);coach('Now roll his pelvis. Hold ↑ to push with his elbows.');}
+    else {G.state='crawlDone';CR.phase='done';say('Trunk about 90° to his legs','good',1600);coach('His shoulders are close enough to his legs to hook them.');crawlPhaseDone();await wait(900);showQuestion('q3');return;}
+  }
+  crawlPhase();
+}
+function crawlPhaseDone(){const f=$('figwrap');if(f)f.innerHTML=figHTML('E');meter(1,'100%');}
+function crawlUpdate(dt){
+  if(CR.phase!=='C')return;
+  if(down.has('ArrowUp')){CR.push=Math.min(1,CR.push+dt/1.6);}
+  else if(CR.push>0&&CR.push<1){CR.push=Math.max(0,CR.push-dt*0.5);}
+  B.push=easeIO(CR.push); B.pelvisX=-32*Math.pow(CR.push,1.6);
+  meter(CR.push,Math.round(CR.push*100)+'%');
+  if(CR.push>=1){CR.phase='D';CR.i=0;CR.moves=0;say('Pelvis tilted from prone','good',1600);coach('His pelvis is tilted from prone. Keep walking on his elbows toward his legs.');crawlPhase();}
+}
+
+/* --- pull to sitting: Fig 9-10 E–I --- */
+const SU={phase:'E1',s:0,cnt:0,push:0,lastT:0,warned:0,fp:0,tThrow:0,dragged:false};
+const FT={w0:0.12,p0:0.2,p1:0.36,w1:0.55,end:0.9};
+const momAt=t=>t<0?0:t<0.25?easeOut(t/0.25):Math.max(0,1-(t-0.25)/0.65);
+const SIT_PH={
+  E1:{fig:'E',title:'Shift onto the far elbow',html:'Shift his weight onto the elbow farthest from his legs (his left) so the right arm is free.',keys:[['ArrowLeft','←','shift onto L elbow']]},
+  E2:{fig:'E',title:'Hook the legs',html:'Lift the unweighted right arm and place the forearm behind his knees or thighs.',keys:[['ArrowUp','↑','lift and hook R arm']]},
+  F:{fig:'F',title:'Pull and walk the supporting elbow in',html:'Hold B so his biceps keep pulling on his legs. Press → for a forceful, abrupt head throw toward his legs. The throw carries his trunk and unweights the supporting elbow for a moment: press ↓ at the peak of that momentum to drag the elbow closer.',keys:[['b','B','hold · pull'],['ArrowRight','→','throw head to legs'],['ArrowDown','↓','drag L elbow at the peak']]},
+  G1:{fig:'G',title:'Unweight the supporting elbow',html:'Keep pulling with B. Shift his weight off the supporting left elbow.',keys:[['b','B','hold'],['ArrowRight','→','shift off L elbow']]},
+  G2:{fig:'G',title:'Plant the palm',html:'Internally rotate the left shoulder and plant the left palm on the mat.',keys:[['b','B','hold'],['ArrowDown','↓','rotate and plant L palm']]},
+  H:{fig:'H',title:'Rock over the legs',html:'Pull with the hooked arm (hold B) and push with the planted arm (tap ↑) to rock his pelvis flat and his trunk over his legs. Give each push a beat.',keys:[['b','B','hold · pull'],['ArrowUp','↑','tap · push']]},
+  I1:{fig:'I',title:'Both palms on the mat',html:'His trunk is over his legs. Release the hook and place the right palm on the mat.',keys:[['ArrowDown','↓','place R palm']]},
+  I2:{fig:'I',title:'Push the torso upright',html:'Hold ↑ to push his torso upright on both arms.',keys:[['ArrowUp','↑','hold · push up']]}
+};
+const NH=5;
+function sitPhase(){
+  const p=SIT_PH[SU.phase]; let cur=0;
+  if(SU.phase==='F'){const t=SU.tThrow?(gnow()-SU.tThrow)/1000:9;cur=!down.has('b')?0:(t<FT.end&&!SU.dragged)?2:1;} else if(SU.phase==='G1'||SU.phase==='G2'||SU.phase==='H')cur=down.has('b')?1:0;
+  showPhase({...p,cur});
+  const lab=$('meterLab');
+  if(SU.phase==='F'){lab.textContent='Supporting elbow to legs';meter(SU.fp,Math.round(SU.fp*100)+'%');}
+  else if(SU.phase==='H'){lab.textContent='Trunk over legs';meter(SU.cnt/NH,Math.round(SU.cnt/NH*100)+'%');}
+  else if(SU.phase==='I2'){lab.textContent='Upright';meter(SU.push,Math.round(SU.push*100)+'%');}
+  else {lab.textContent='Up to sitting';meter(SU.s,Math.round(SU.s*100)+'%');}
+}
+function goSit(ph){SU.phase=ph;SU.cnt=0;sitPhase();}
+function setS(v,dur=0.35){SU.s=v;return tween(B,'sitS',v,dur);}
+async function sitKey(k){
+  if(G.busy)return; const ph=SU.phase;
+  const needB=ph==='F'||ph==='G1'||ph==='G2'||ph==='H';
+  if(needB&&!down.has('b')&&k!=='b'){say('Hold B to keep pulling','bad');coach('Without his biceps pulling on his legs, he loses his hold and slides back. Hold <b>B</b>.');return;}
+  if(ph==='E1'){if(k!=='ArrowLeft')return wrongSit('← shift onto left elbow');G.busy=true;coach('Weight is on his left elbow, the one farthest from his legs.');await tween(B,'shift',-6,0.3);G.busy=false;goSit('E2');}
+  else if(ph==='E2'){if(k!=='ArrowUp')return wrongSit('↑ lift and hook right arm');G.busy=true;coach('His right forearm is hooked behind his knees.');say('Forearm hooked behind his knees','good',1500);await setArm('R','hook',0.9);G.busy=false;goSit('F');coach('Hold <b>B</b>. Press → to throw his head toward his legs, then ↓ to drag his left elbow at the peak of the momentum.');}
+  else if(ph==='F'){
+    const now=gnow(), t=SU.tThrow?(now-SU.tThrow)/1000:9;
+    if(k==='ArrowRight'){
+      if(t<FT.end){say('Let the swing finish before the next throw','warn',1100);return;}
+      SU.tThrow=now; SU.dragged=false; G.stats.throws2++;
+      coach('Biceps pull and a forceful, abrupt head throw toward his legs. Watch the momentum bar and drag the elbow at the peak.');
+    } else if(k==='ArrowDown'){
+      if(t>=FT.end||SU.dragged){say('Throw first. His elbow is still bearing weight.','bad',1300);coach('The supporting elbow can only move while the pull and head throw carry his trunk toward his legs. Press → first.');return;}
+      SU.dragged=true; G.stats.drags++;
+      if(t<FT.w0){say('Too early. No momentum yet.','bad',1100);coach('Too early. His momentum hasn’t built yet, so the elbow is still weighted. Wait for the bar to reach the green zone.');SU.fp=Math.max(0,SU.fp-0.04);return;}
+      if(t>FT.w1){say('Too late. The momentum is gone.','bad',1100);coach('Too late. His trunk has already settled back onto the elbow. Drag sooner, while the throw is still carrying him.');SU.fp=Math.max(0,SU.fp-0.04);return;}
+      const perfect=t>=FT.p0&&t<=FT.p1, gain=perfect?0.25:0.14;
+      if(perfect){G.stats.perfDrags++;say('Perfect timing','good',900);coach('Perfect. He dragged the elbow at peak momentum, while it was fully unweighted.');}
+      else{say('Good drag','good',900);coach('Good. Drag right at the peak of the throw to move the elbow further.');}
+      tween(B,'liftL',1,0.12).then(()=>tween(B,'liftL',0,0.16));
+      SU.fp=Math.min(1,SU.fp+gain);
+      if(SU.fp>=1){G.busy=true;await wait(500);G.busy=false;SU.tThrow=0;say('Supporting elbow is close to his legs','good',1500);goSit('G1');coach('Keep holding B. Press → to shift weight off his left elbow.');return;}
+    } else return wrongSit('→ throw, then ↓ drag at the peak');
+    sitPhase();
+  }
+  else if(ph==='G1'){if(k!=='ArrowRight')return wrongSit('→ shift off left elbow');G.busy=true;coach('Weight comes off the supporting elbow.');await tween(B,'shift',5,0.3);G.busy=false;goSit('G2');}
+  else if(ph==='G2'){if(k!=='ArrowDown')return wrongSit('↓ rotate and plant palm');G.busy=true;coach('He internally rotates his left shoulder and plants his palm on the mat.');say('Left palm planted','good',1400);
+    tween(B,'shift',0,0.5); setArm('L','sit',0.8); await setS(0.3,0.8); G.busy=false; goSit('H'); coach('Hold B and tap ↑. Each push rocks him further over his legs.');}
+  else if(ph==='H'){
+    if(k!=='ArrowUp')return wrongSit('↑ push with planted arm');
+    const now=gnow(), gap=(now-SU.lastT)/1000; SU.lastT=now;
+    if(SU.cnt>0&&gap<0.3){say('Too fast. Rock, then push again.','warn',1000);return;}
+    G.busy=true; B.wob=-4; SU.cnt++;
+    coach(SU.cnt<NH?'Push with the planted arm, pull with the hooked arm. His pelvis rocks toward flat.':'His pelvis is flat and his trunk is over his legs.');
+    await setS(lerp(0.3,0.82,SU.cnt/NH),0.4); G.busy=false;
+    if(SU.cnt>=NH){say('Trunk is over his legs','good',1500);goSit('I1');coach('Press ↓ to release the hook and place the right palm on the mat. You can let go of B.');}else sitPhase();
+  }
+  else if(ph==='I1'){if(k!=='ArrowDown')return wrongSit('↓ place right palm');G.busy=true;coach('Both palms are on the mat.');await setArm('R','sit',0.7);G.busy=false;SU.push=0;goSit('I2');coach('Hold ↑ to push his torso upright.');}
+  else if(ph==='I2'){if(k!=='ArrowUp')return wrongSit('hold ↑ to push up');}
+}
+function wrongSit(txt){say('Next: '+txt,'bad',1300);}
+function sitUpdate(dt){
+  B.wob*=Math.exp(-6*dt);
+  const ph=SU.phase;
+  // B released during pulling phases: slide back toward the start of the phase
+  if(ph==='F'){
+    const t=SU.tThrow?(gnow()-SU.tThrow)/1000:9, m=down.has('b')&&t<FT.end?momAt(t):0;
+    if(!down.has('b')&&SU.fp>0&&!G.busy){SU.fp=Math.max(0,SU.fp-0.3*dt);meter(SU.fp,Math.round(SU.fp*100)+'%');
+      if(gnow()-SU.warned>1500){SU.warned=gnow();say('Biceps relaxed. He’s sliding back.','bad',1200);}}
+    B.wob=-7*m; B.sitS=lerp(B.sitS,0.225*SU.fp+0.03*m,Math.min(1,dt*10)); SU.s=B.sitS;
+    if(SU.dragged===false&&t>=FT.end&&SU.tThrow){SU.tThrow=0;sitPhase();}
+  }
+  if(ph==='H'&&!down.has('b')&&!G.busy){
+    const floor=0.3;
+    if(B.sitS>floor+0.005){B.sitS=Math.max(floor,B.sitS-0.12*dt);SU.s=B.sitS;
+      SU.cnt=Math.max(0,Math.floor((B.sitS-0.3)/(0.52/NH)));
+      if(gnow()-SU.warned>1500){SU.warned=gnow();say('Biceps relaxed. He’s sliding back.','bad',1200);sitPhase();}}
+  }
+  if(ph==='I2'){
+    if(down.has('ArrowUp'))SU.push=Math.min(1,SU.push+dt/1.3); else SU.push=Math.max(0,SU.push-dt*0.4);
+    B.sitS=lerp(0.82,1,easeIO(SU.push)); SU.s=B.sitS; meter(SU.push,Math.round(SU.push*100)+'%');
+    if(SU.push>=1&&G.state==='sit')finish();
+  }
+  applySit(B.sitS);
+}
+function applySit(s){
+  B.sitT=easeIO(smooth(0,1,s));
+  const k=smooth(0.2,0.82,s); B.legRoll=lerp(G.dir*180,G.dir>0?0:-360,k); B.pelvisX=lerp(-32,0,k); B.push=1-smooth(0,0.35,s);
+}
+async function finish(){
+  G.state='done'; renderSteps(7); coach('Marcus is in long sitting, propped on both hands.');
+  const f=$('figwrap'); if(f)f.innerHTML=figHTML('Z');
+  B.sitS=1; applySit(1); B.wob=0;
+  burst(); say('Long sitting!','good',2200); await wait(1300);
+  const secs=Math.round((performance.now()-G.stats.t0)/1000), mm=Math.floor(secs/60), ss=String(secs%60).padStart(2,'0');
+  const acc=G.stats.throws?Math.round(G.stats.perfect/G.stats.throws*100):0;
+  openModal(`<p class="eyebrow">Level 1 complete</p><h2>Marcus is sitting up</h2>
+    <p>He came to sitting by walking on his elbows, with no equipment and no help: he rolled supine to prone using momentum, assumed prone on elbows, walked his elbows toward his legs, hooked his legs, and pushed up.</p>
+    <div class="stats"><div class="stat"><b>${mm}:${ss}</b><span>Total time</span></div><div class="stat"><b>${G.stats.wrong}</b><span>Strategy misses</span></div><div class="stat"><b>${acc}%</b><span>Perfect roll throws</span></div><div class="stat"><b>${G.stats.drags?Math.round(G.stats.perfDrags/G.stats.drags*100):0}%</b><span>Perfect elbow drags</span></div></div>
+    <div class="row"><button type="button" class="btn" id="toL2">Continue to Level 2</button><button type="button" class="btn ghost" id="again">Play Level 1 again</button><button type="button" class="btn ghost" id="stay">Close and stay on this screen</button></div>`);
+  $('toL2').addEventListener('click',()=>{closeModal();startLevel(2);});
+  $('again').addEventListener('click',()=>{closeModal();reset();});
+  $('stay').addEventListener('click',closeModal);
+  panel.innerHTML=`<p class="eyebrow">Level 1 complete</p><h2>Long sitting</h2><p>Marcus is in long sitting, propped on both hands, with his wheelchair beside the bed.</p>${figHTML('Z')}<div class="row"><button type="button" class="btn" id="toL2b">Go to Level 2</button><button type="button" class="btn ghost" id="again2">Restart Level 1</button></div>`;focusView();
+  $('again2').addEventListener('click',reset); $('toL2b').addEventListener('click',()=>startLevel(2));
+}
+
+/* ================= LEVEL 2: edge of bed to short sitting ================= */
+Object.assign(Q,{
+  m1:{step:0,eyebrow:'Level 2 · Decision 1 · Lock the elbows',title:'How should Marcus set up his arms to prop?',
+    prompt:'Marcus is in long sitting in the middle of his bed. To scoot toward the edge, he will prop on his arms and lift or unweight his buttocks. He has no triceps.',
+    choices:[
+      {id:'ok',ok:true,text:'Lock his elbows: shoulders externally rotated, elbows and wrists extended, forearms supinated, weight on his palms with his fingers curled.',fb:'<strong>Correct.</strong> Without functioning triceps he locks his elbows using positioning and muscle substitution. The anterior deltoids and shoulder external rotators hold the elbows in extension. Keeping the interphalangeal joints flexed while bearing weight on his palms protects his tenodesis grasp.'},
+      {id:'bent',text:'Keep his elbows slightly bent and hold them there with his triceps.',fb:'<strong>Triceps aren’t available.</strong> At C6 he has no active elbow extension, so bent elbows would buckle as soon as he leaned on them. He has to lock them in extension.'},
+      {id:'ir',text:'Internally rotate his shoulders and pronate his forearms, palms flat.',fb:'<strong>His elbows won’t lock in this position.</strong> The locked position needs shoulder external rotation and forearm supination, so the elbows stay extended without triceps.'},
+      {id:'fingers',text:'Place his palms flat with his fingers stretched out straight.',fb:'<strong>That overstretches his finger flexors.</strong> Bearing weight with the wrist and fingers both extended can overstretch the long finger flexors and impair his tenodesis grasp. When bearing weight on the palms, keep the interphalangeal joints flexed.'}
+    ],next:'m3'},
+  m2:{step:3,eyebrow:'Level 2 · Decision 3 · Head–hips',title:'Which way should he throw his head?',
+    prompt:'His legs are angled toward the edge. Now he wants to move his buttocks to his right, toward the edge of the bed where his wheelchair is parked, so his hips line up with his legs. While he lifts, which way should he throw his head and upper trunk?',
+    choices:[
+      {id:'ok',ok:true,text:'To his left, away from where he wants his buttocks to go, keeping his head low.',fb:'<strong>Right. This is the head–hips relationship.</strong> Moving the head and upper torso one way moves the buttocks the other way. The motion should be quick and forceful, and he keeps his head low so his buttocks don’t drop.'},
+      {id:'same',text:'To his right, toward the edge.',fb:'<strong>That moves his buttocks the wrong way.</strong> Head and hips move in opposite directions. Throwing his head toward the edge would push his buttocks away from it.'},
+      {id:'up',text:'Straight up, lifting his head as high as he can.',fb:'<strong>Raising his head makes his buttocks drop.</strong> This is a common error. He leans forward onto his arms and tucks his head to lift, then keeps his head low as he throws it to the side.'},
+      {id:'back',text:'Backward, forcefully.',fb:'<strong>That moves his buttocks forward, not sideways.</strong> Propped forward on his arms, throwing his head back is how he scoots his buttocks forward in long sitting.'}
+    ],next:'scoot'},
+  m3:{step:1,eyebrow:'Level 2 · Decision 2 · Leg management',title:'How should he move his legs?',
+    prompt:'His elbows are locked. Before he scoots toward the edge, he moves his legs closer to it, while there is still room on the bed to prop on his right arm. His legs have no active movement.',
+    choices:[
+      {id:'ok',ok:true,text:'Prop to one side on one extended arm and use his free arm to pull one leg at a time toward the supporting arm.',fb:'<strong>Correct (Fig. 9-20).</strong> He props on one locked arm and pulls one leg at a time toward it. For more power he forcefully moves his head and torso in the direction of the pull, synchronized with the pull.'},
+      {id:'kick',text:'Lean back on his elbows and kick his legs over.',fb:'<strong>His legs can’t help.</strong> With a complete injury he has to position his legs passively, using his arms.'},
+      {id:'both',text:'Grab both pant legs and lift both legs together.',fb:'<strong>He can’t grasp, and he needs an arm to prop on.</strong> With no active finger flexors he can’t hold his pant legs, and he moves one leg at a time while balancing on the other arm.'},
+      {id:'loops',text:'Use leg loops strapped above his knees.',fb:'<strong>He doesn’t need equipment for this.</strong> A leg lifter or loops can help someone who can’t manage their legs without equipment, but Marcus has none set up and has the arm strength to do it without.'}
+    ],next:'legs'},
+  m4:{step:5,eyebrow:'Level 2 · Decision 4 · Feet to the floor',title:'How should he get his feet to the floor?',
+    prompt:'His legs are straight and parallel to the edge of the bed, with the edge on his right.',
+    choices:[
+      {id:'ok',ok:true,text:'Prop on one extended arm, leaning away from the edge, and move the leg nearest the edge over the side with his free forearm. Then turn his hips toward the edge so the other leg comes down as he squares up.',fb:'<strong>Yes.</strong> He uses the leg-management technique in Fig. 10-2, in reverse, for the first leg: balancing on one locked arm, he moves that leg over the edge, adding power by throwing his head in the direction of the pull. Then turning his hips brings the second leg down, so he ends up sitting squarely on the edge.'},
+      {id:'swing',text:'Throw his trunk backward to swing both legs off at once.',fb:'<strong>His legs have no muscle activity to swing.</strong> Throwing his trunk back on a bed with no backrest would also risk a fall. He moves one leg at a time with his arm.'},
+      {id:'pivot',text:'Pivot his buttocks to face the edge first, then pull his legs around.',fb:'<strong>Not with both legs still on the bed.</strong> Pivoting with his legs on the bed would twist his trunk over his legs and leave him off balance. He gets his feet down first, then turns to face the edge.'},
+      {id:'slide',text:'Scoot his buttocks off the edge and let his feet find the floor.',fb:'<strong>That’s a fall risk.</strong> His buttocks would leave the bed before his feet were on the floor, with nothing to stabilize him.'}
+    ],next:'feet'},
+  m5:{step:7,eyebrow:'Level 2 · Decision 5 · Hand placement',title:'Where should his hands be?',
+    prompt:'Marcus is short sitting at the edge of his bed with both feet on the floor and his wheelchair beside him. How should he support himself?',
+    choices:[
+      {id:'ok',ok:true,text:'Palms on the bed lateral to his thighs and in front of his hips, leaning forward slightly, elbows locked.',fb:'<strong>Correct.</strong> This is propping forward on two extended arms. He leans forward slightly with his palms lateral to his thighs and anterior to his hips. During transfers, sitting balance is typically maintained by propping on the arms with the elbows extended.'},
+      {id:'lap',text:'Hands in his lap, sitting upright with no support.',fb:'<strong>Not as his base for a transfer.</strong> Unsupported sitting balance is a useful practice activity, but during transfers his balance is maintained by propping on extended arms.'},
+      {id:'knees',text:'Hands on his knees with his elbows bent.',fb:'<strong>Bent elbows won’t hold him.</strong> Without triceps he needs his elbows extended and locked to support his trunk.'},
+      {id:'grip',text:'Grip the edge of the mattress tightly with both hands.',fb:'<strong>He has no active grip.</strong> With no finger flexors he can’t hold the mattress edge. He supports himself on his palms with his elbows locked.'}
+    ],next:'balance'}
+});
+const STEPS2=['Lock elbows','Leg plan','Move legs','Head–hips','Scoot','Feet down','Legs off','Hands','Balance'];
+
+/* --- lift-and-throw controller (head–hips) --- */
+const LT={active:false,lift:0,thrown:false,warned:false,baseLean:8,throwKey:'ArrowLeft',wrongKey:'ArrowRight',twist:-14,onThrow:null,onWrong:null};
+function ltUpdate(dt){
+  if(!LT.active||G.busy)return;
+  const holding=down.has('ArrowDown');
+  if(holding&&!LT.thrown){LT.lift+=dt/0.9;}
+  else{
+    if(!holding&&!LT.thrown&&LT.lift>0.4&&!LT.warned){LT.warned=true;G.stats.drops++;say('He raised his head before throwing. His buttocks dropped.','bad',1700);
+      coach('Raising the head is a common error: it makes the buttocks drop. Keep holding ↓ so his head stays low, and throw while he is lifted.');}
+    LT.lift=Math.max(0,LT.lift-dt*2.2); if(LT.lift<=0.02){LT.thrown=false;LT.warned=false;}
+  }
+  if(LT.lift>1.32){ltFall();return;}
+  B.lean=LT.baseLean+22*Math.min(LT.lift,1.3); B.lift=Math.min(1,LT.lift);
+}
+async function ltFall(){
+  G.busy=true; LT.lift=0; G.stats.falls++;
+  say('Past his balance point. He falls forward.','bad',1800);
+  coach('He pivoted past his balance point and fell forward onto his arms. Throw at the top of the lift, in the green zone, before he tips too far.');
+  await tween(B,'lean',50,0.35,easeIn); B.lift=0; await wait(450); await tween(B,'lean',LT.baseLean,0.7); G.busy=false;
+}
+function ltKey(k){
+  if(G.busy||LT.thrown)return;
+  if(k===LT.throwKey){
+    if(LT.lift<0.3||!down.has('ArrowDown')){say('Lift first: hold ↓','warn',1200);coach('Hold ↓ to lean forward onto his locked arms and tuck his head. That lifts or unweights his buttocks so they can move.');return;}
+    const L=LT.lift, q=(L>=0.75&&L<=1.15)?1:(L>=0.45?0.55:0.3);
+    LT.thrown=true; G.stats.lifts++; if(q===1)G.stats.perfLifts++;
+    tween(B,'sway',LT.twist,0.14,easeOut).then(()=>tween(B,'sway',0,0.4));
+    say(q===1?'Perfect lift and throw':q>0.5?'Good. Lift a little higher first.':'Weak lift. He barely moved.',q===1?'good':'warn',1000);
+    LT.onThrow&&LT.onThrow(q);
+  } else if(k===LT.wrongKey&&LT.lift>0.3){
+    LT.thrown=true; tween(B,'sway',-LT.twist,0.14,easeOut).then(()=>tween(B,'sway',0,0.4));
+    say('Wrong way: head and hips move in opposite directions','bad',1600); LT.onWrong&&LT.onWrong();
+  }
+}
+function drawLiftMeter(){
+  const w=Math.min(250,W*0.55), h=74, x=12, y=12; hudBox(x,y,w,h);
+  const bx=x+12, bw=w-24, by=y+30, bh=14, X=v=>bx+clamp(v/1.4,0,1)*bw;
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.textAlign='left';ctx.fillStyle='#5A6677';ctx.fillText('BUTTOCKS LIFT · hold ↓ then throw',bx,y+18);
+  ctx.fillStyle='#E3E8EF';ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle='#3C8A5E';ctx.fillRect(X(0.45),by,X(0.75)-X(0.45),bh);
+  ctx.fillStyle='#1E7044';ctx.fillRect(X(0.75),by,X(1.15)-X(0.75),bh);
+  ctx.fillStyle='#9C5A06';ctx.fillRect(X(1.15),by,X(1.32)-X(1.15),bh);
+  ctx.fillStyle='#B73C34';ctx.fillRect(X(1.32),by,X(1.4)-X(1.32),bh);
+  ctx.fillStyle='#2C5C9C';ctx.fillRect(bx,by+bh*0.3,X(LT.lift)-bx,bh*0.4);
+  ctx.fillStyle='#17202B';ctx.fillRect(X(LT.lift)-1.5,by-5,3,bh+10);
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.fillStyle='#5A6677';ctx.fillText('weighted',bx,by+bh+14);
+  ctx.textAlign='right';ctx.fillStyle='#B73C34';ctx.fillText('falls forward',bx+bw,by+bh+14);
+}
+
+/* --- synchronized pull: press B, then the head throw key within a beat --- */
+const PL={tB:0,used:true,tT:0,pending:0,landed:-1,landT:0};
+const SYNC={good:0.3,late:0.7,end:1.0};
+function syncInput(k,doPull,rerender){
+  const now=gnow();
+  if(k==='b'){
+    PL.tB=now; PL.used=false; rerender();
+    if(PL.tT&&now-PL.tT<170){clearTimeout(PL.pending);PL.tT=0;PL.used=true;PL.landed=0;PL.landT=now;G.stats.pulls++;G.stats.syncs++;say('Pull and head throw in sync','good',1000);doPull(1);}
+    return;
+  }
+  if(k!=='ArrowRight')return;
+  if(!down.has('b')){
+    PL.tT=now; clearTimeout(PL.pending);
+    wait(170).then(()=>{if(PL.tT&&gnow()-PL.tT>=165){PL.tT=0;say('Too early: the head throw came before the pull','bad',1400);coach('Start the pull first. Press and hold B, then throw → while the timing bar is green.');}});
+    return;
+  }
+  if(PL.used){say('Release B and start a new pull','warn',1200);return;}
+  const gap=(now-PL.tB)/1000; PL.used=true; PL.landed=gap; PL.landT=now; G.stats.pulls++;
+  if(gap<=SYNC.good){G.stats.syncs++;say('Pull and head throw in sync','good',1000);doPull(1);}
+  else if(gap<=SYNC.late){say('A little late. Throw as the pull starts.','warn',1200);coach('A little late. The head throw adds the most power when it lands with the start of the pull, while the bar is green.');doPull(0.5);}
+  else{say('Too late. The pull is already over.','bad',1300);coach('His pull had already finished before the head throw. Release B, then press B and → close together.');}
+}
+let headScreen=null;
+function drawSyncBar(){
+  const w=Math.min(300,W*0.6), h=74, x=12, y=12; hudBox(x,y,w,h);
+  const bx=x+12, bw=w-24, by=y+30, bh=14, X=t=>bx+clamp(t/SYNC.end,0,1)*bw, now=gnow();
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.textAlign='left';ctx.fillStyle='#5A6677';ctx.fillText('PULL + HEAD THROW · press B, then →',bx,y+18);
+  ctx.fillStyle='#1E7044';ctx.fillRect(X(0),by,X(SYNC.good)-X(0),bh);
+  ctx.fillStyle='#B86E00';ctx.fillRect(X(SYNC.good),by,X(SYNC.late)-X(SYNC.good),bh);
+  ctx.fillStyle='#B73C34';ctx.fillRect(X(SYNC.late),by,X(SYNC.end)-X(SYNC.late),bh);
+  ctx.fillStyle='#FFFFFF';ctx.font='700 9px "JetBrains Mono", monospace';ctx.fillText('IN SYNC',X(0)+4,by+10);
+  ctx.fillStyle='#17202B';ctx.fillText('LATE',X(SYNC.good)+4,by+10);ctx.fillStyle='#FFFFFF';ctx.fillText('OVER',X(SYNC.late)+4,by+10);
+  const live=down.has('b')&&!PL.used, gap=live?(now-PL.tB)/1000:-1;
+  let status='Press B to start the pull', col='#5A6677';
+  if(live){ctx.fillStyle='#17202B';ctx.fillRect(X(gap)-1.5,by-5,3,bh+10);
+    if(gap<=SYNC.good){status='THROW → NOW';col='#23804F';}else if(gap<=SYNC.late){status='Throw → (late)';col='#A86508';}else{status='Pull is over. Release B.';col='#B73C34';}}
+  else if(PL.landed>=0&&now-PL.landT<900){ctx.fillStyle='#2C5C9C';ctx.beginPath();ctx.arc(X(PL.landed),by+bh/2,6,0,7);ctx.fill();status='Your throw landed here';col='#2C5C9C';}
+  ctx.font='700 11px "JetBrains Mono", monospace';ctx.textAlign='left';ctx.fillStyle=col;ctx.fillText(status,bx,y+h-10);
+  // cue bubble at his head while the window is open
+  if(live&&gap<=SYNC.late&&headScreen){
+    const pulse=RM?0.5:0.5+0.5*Math.sin(now/120), r=14+pulse*3, hx=headScreen[0]+0.16*SC, hy=headScreen[1]-0.16*SC;
+    ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.fillStyle=gap<=SYNC.good?'#23804F':'#9C5A06';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='800 16px "JetBrains Mono", monospace';ctx.textAlign='center';ctx.fillText('→',hx,hy+5);
+  }
+}
+
+/* --- level 2 stages --- */
+const L2={phase:'',leg:'R',p:0,foot:{L:0,R:0},ys:{L:0,R:0}};
+const legKey=s=>s>0?'L':'R';
+function l2Panel(step,eyebrow,title){drillPanel({step,eyebrow,title});$('figwrap').innerHTML='';}
+function l2Now(fig,title,html,keys,cur){showPhase({fig,title,html,keys,cur});$('figwrap').innerHTML='';}
+Object.assign(START,{
+  scoot(){
+    openModal(`<p class="eyebrow">Level 2 · Skill 2 · Move buttocks laterally in long sitting</p><h2>Lift and throw</h2>
+      <p>Marcus leans forward onto his locked arms and tucks his head. That lifts or unweights his buttocks. While lifting, he throws his head and upper trunk quickly and forcefully to his left, and his buttocks move to his right.</p>
+      <div class="fact"><span class="k">Two common errors</span>Raising the head during the throw makes the buttocks drop. Pivoting past the balance point makes him fall forward.</div>
+      ${keysHTML([['ArrowDown','↓','hold · lean forward, tuck head'],['ArrowLeft','←','throw head and trunk left']])}
+      <p class="muted">Hold ↓ until the lift reaches the green zone, then press ← while still holding ↓. Repeat until his buttocks reach the edge.</p>
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',async()=>{closeModal(); G.state='scoot';
+      l2Panel(4,'Level 2 · Skill 2 · Scoot toward the edge','Head low, hips right');
+      l2Now('1','Lift and move laterally','Hold ↓ to lean forward and tuck his head. In the green zone, throw ← while still holding ↓.',[['ArrowDown','↓','hold · lift'],['ArrowLeft','←','throw left']],0);
+      $('meterLab').textContent='Distance to the edge'; meter(0,'0%');
+      setArm('L','propF',0.6); setArm('R','propF',0.6); await tween(B,'lean',8,0.6);
+      L2.foot={L:B.py+0.1+0.93*Math.tan(B.legW.L*D),R:B.py-0.1+0.93*Math.tan(B.legW.R*D)};
+      Object.assign(LT,{active:true,lift:0,thrown:false,warned:false,baseLean:8,throwKey:'ArrowLeft',wrongKey:'ArrowRight',twist:-14,
+        onThrow:q=>{const ny=Math.max(-0.38,B.py-0.075*q); tween(B,'py',ny,0.28,easeOut).then(scootCheck); scootLegs(ny);},
+        onWrong:()=>{const ny=Math.min(-0.17,B.py+0.03); tween(B,'py',ny,0.28,easeOut); scootLegs(ny);}});
+      coach('Hold ↓ to start lifting.');});
+  },
+  legs(){
+    openModal(`<p class="eyebrow">Level 2 · Skill 1 · Leg management in long sitting (Fig. 9-20)</p><h2>One leg at a time</h2>
+      <p>While there is still room on the bed beside him, Marcus props to his right on his extended right arm, with his palm on the bed. He uses his left arm to pull one leg at a time toward the supporting arm, which brings his feet closer to the edge. He adds power by forcefully moving his head and torso in the direction of the pull, synchronized with the pull.</p>
+      ${keysHTML([['ArrowRight','→','prop right · then throw head right'],['ArrowDown','↓','place left hand under the leg'],['b','B','press to pull']])}
+      <p class="muted">To pull: press and hold B, then press → while the timing bar is green. A green → also pops up by his head when it’s time to throw. Release B between pulls.</p>
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal(); G.state='legs'; Object.assign(L2,{phase:'prop',leg:'R',p:0});
+      L2.ys={L:B.legW.L,R:B.legW.R};
+      // feet end up closer to the edge; scooting then brings the hips in line
+      L2.yt={R:Math.atan2(-0.43-(B.py-0.1),0.93)/D,L:Math.atan2(-0.32-(B.py+0.1),0.93)/D};
+      l2Panel(2,'Level 2 · Skill 1 · Leg management','Legs toward the edge'); legsPhase();});
+  },
+  feet(){
+    openModal(`<p class="eyebrow">Level 2 · Skill 3 · Feet to the floor (Fig. 10-2, in reverse)</p><h2>One leg over, then square up</h2>
+      <p>Propping on his extended left arm and leaning away from the edge, Marcus places his right forearm under his right thigh and moves that leg over the edge. He adds power by throwing his head in the direction of the pull.</p>
+      <p>With his right foot down, he lifts and twists (head–hips again) to turn his hips toward the edge. His left leg comes around with his hips and lowers to the floor, so he ends up sitting squarely on the edge and never sits sideways with both feet down.</p>
+      ${keysHTML([['ArrowLeft','←','prop left'],['ArrowDown','↓','place right forearm under thigh'],['b','B','press to pull'],['ArrowRight','→','throw head with the pull']])}
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal(); G.state='feet'; Object.assign(L2,{phase:'prop',leg:'R',p:0});
+      l2Panel(6,'Level 2 · Skill 3 · Feet to the floor','Over the edge'); feetPhase();});
+  },
+  balance(){
+    openModal(`<p class="eyebrow">Level 2 · Skill 4 · Balance in short sitting</p><h2>Hold a stable base</h2>
+      <p>Marcus props forward on two extended arms with his elbows locked, palms lateral to his thighs and in front of his hips. His therapist pushes his shoulders in different directions. He has to hold his position and bring his trunk back over his base of support.</p>
+      ${keysHTML([['ArrowLeft','←',''],['ArrowRight','→','shift trunk sideways'],['ArrowUp','↑','push trunk up from a forward lean'],['ArrowDown','↓','lean forward']])}
+      <p class="muted">Keep the dot inside the green circle. Stay balanced for 12 seconds in total. Arrows move his trunk the way you see it on screen.</p>
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',async()=>{closeModal(); G.state='balance'; Object.assign(BA,{x:0,f:0,vx:0,vf:0,t:0,next:1.6,push:null,pushT:0});
+      l2Panel(8,'Level 2 · Skill 4 · Short sitting balance','Steady on locked arms');
+      l2Now('4','Hold your balance','Correct each push before his trunk drifts past his base of support. Small, early corrections work best.',[['ArrowLeft','←',''],['ArrowRight','→','sideways'],['ArrowUp','↑','push up'],['ArrowDown','↓','lean forward']],-1);
+      $('meterLab').textContent='Time balanced'; meter(0,'0.0 of 12 s');
+      coach('Get ready. The first push is coming.');});
+  }
+});
+function scootLegs(ny){
+  for(const s of [1,-1]){const k=legKey(s), hipY=ny+s*0.1; tween(B.legW,k,Math.atan2(L2.foot[k]-hipY,0.93)/D,0.3);}
+  meter((-0.17-ny)/0.21,Math.round(clamp((-0.17-ny)/0.21,0,1)*100)+'%');
+}
+async function scootCheck(){
+  if(B.py<=-0.37&&G.state==='scoot'){
+    G.state='scootDone'; LT.active=false; B.lift=0; say('His buttocks are at the edge','good',1500);
+    coach('His buttocks are near the edge, and his hips are now in line with his legs, parallel to the edge.');
+    setArm('L','sit',0.6); setArm('R','sit',0.6); tween(B.legW,'L',0,0.6); tween(B.legW,'R',0,0.6); await tween(B,'lean',0,0.6); await wait(500); showQuestion('m4');
+  }
+}
+function legsPhase(){
+  const leg=L2.leg==='R'?'right':'left';
+  const ph=L2.phase;
+  const keys=[['ArrowRight','→','prop right'],['ArrowDown','↓','hand under '+leg+' leg'],['b','B','pull'],['ArrowRight','→','head throw']];
+  const cur=ph==='prop'?0:ph==='place'?1:(down.has('b')&&!PL.used?3:2);
+  l2Now(L2.leg==='R'?'R':'L',`Move his ${leg} leg`,ph==='prop'?'Prop to his right on his extended right arm.':ph==='place'?`Place his left hand under his ${leg} leg.`:`Press B to pull his ${leg} leg toward his supporting arm, then throw his head and torso → while the timing bar is green.`,keys,cur);
+  $('meterLab').textContent=`${leg[0].toUpperCase()+leg.slice(1)} leg toward the edge`; meter(L2.p,Math.round(L2.p*100)+'%');
+}
+async function legsKey(k){
+  if(G.busy)return; const ph=L2.phase, s=L2.leg==='R'?-1:1;
+  if(ph==='prop'){if(k!=='ArrowRight')return say('Next: → prop to his right','bad',1200);
+    G.busy=true; coach('He props to his right on his extended right arm, elbow locked.'); setArm('R','propSide',0.5); await tween(B,'sway',12,0.5); G.busy=false; L2.phase='place'; legsPhase();}
+  else if(ph==='place'){if(k!=='ArrowDown')return say('Next: ↓ place his left hand under the leg','bad',1200);
+    G.busy=true; B.pullLeg=s; coach(`His left hand goes under his ${s<0?'right':'left'} leg near the knee.`); await setArm('L','pullLeg',0.6); G.busy=false; L2.phase='pull'; PL.used=true; legsPhase();}
+  else if(ph==='pull'){
+    syncInput(k,legsDoPull,legsPhase);
+  }
+}
+async function legsDoPull(q){
+  {
+    G.busy=true;
+    L2.p=Math.min(1,L2.p+(q===1?0.5:0.25));
+    const key=L2.leg; tween(B,'sway',17,0.12,easeOut).then(()=>tween(B,'sway',12,0.3));
+    await tween(B.legW,key,lerp(L2.ys[key],L2.yt[key],L2.p),0.35); G.busy=false;
+    if(L2.p>=1){
+      G.busy=true; await setArm('L','sit',0.5); G.busy=false;
+      if(L2.leg==='R'){L2.leg='L';L2.p=0;L2.phase='place';say('Right leg is in place','good',1300);coach('Stay propped on the right arm. Now the left leg.');legsPhase();}
+      else{G.state='legsDone';G.busy=true;say('Both feet are closer to the edge','good',1500);setArm('R','sit',0.6);await tween(B,'sway',0,0.6);G.busy=false;await wait(400);showQuestion('m2');}
+    } else legsPhase();
+  }
+}
+function feetPhase(){
+  const ph=L2.phase;
+  if(ph==='pivot'){
+    l2Now('↻','Turn his hips to square up','Lift and twist: hold ↓ to lean forward and tuck his head, then throw ← (head and upper trunk to his left) so his hips turn toward the edge. His left leg comes around with his hips and lowers to the floor as he squares up on the edge.',[['ArrowDown','↓','hold · lift'],['ArrowLeft','←','throw left']],0);
+    $('meterLab').textContent='Hips squared to the edge'; meter(-B.heading/90,Math.round(-B.heading/90*100)+'%'); return;
+  }
+  const leg=L2.leg==='R'?'right':'left';
+  const keys=[['ArrowLeft','←','prop left'],['ArrowDown','↓','forearm under '+leg+' thigh'],['b','B','pull'],['ArrowRight','→','head throw']];
+  const cur=ph==='prop'?0:ph==='place'?1:(down.has('b')&&!PL.used?3:2);
+  l2Now(L2.leg==='R'?'R':'L',`Lower his ${leg} leg`,ph==='prop'?'Prop on his extended left arm, leaning away from the edge.':ph==='place'?`Place his right forearm under his ${leg} thigh.`:`Press B to pull his ${leg} leg over the edge, then throw his head → while the timing bar is green.`,keys,cur);
+  $('meterLab').textContent=`${leg[0].toUpperCase()+leg.slice(1)} foot to the floor`; meter(L2.p,Math.round(L2.p*100)+'%');
+}
+async function feetKey(k){
+  if(G.busy)return; const ph=L2.phase, s=L2.leg==='R'?-1:1;
+  if(ph==='pivot'){ltKey(k);return;}
+  if(ph==='prop'){if(k!=='ArrowLeft')return say('Next: ← prop left, away from the edge','bad',1200);
+    G.busy=true; coach('He props on his extended left arm and leans away from the edge.'); setArm('L','propSide',0.5); await tween(B,'sway',-12,0.5); G.busy=false; L2.phase='place'; feetPhase();}
+  else if(ph==='place'){if(k!=='ArrowDown')return say('Next: ↓ forearm under the thigh','bad',1200);
+    G.busy=true; B.pullLeg=s; coach(`His right forearm goes under his ${s<0?'right':'left'} thigh.`); await setArm('R','pullLeg',0.6); G.busy=false; L2.phase='pull'; PL.used=true; feetPhase();}
+  else if(ph==='pull'){
+    syncInput(k,feetDoPull,feetPhase);
+  }
+}
+async function feetDoPull(q){
+  {
+    G.busy=true;
+    L2.p=Math.min(1,L2.p+(q===1?0.5:0.25));
+    const key=L2.leg; tween(B,'sway',-7,0.12,easeOut).then(()=>tween(B,'sway',-12,0.3));
+    tween(B.drop,key,smooth(0.3,1,L2.p),0.45); await tween(B.legW,key,-80*L2.p,0.45); G.busy=false;
+    if(L2.p>=1){
+      G.busy=true; await setArm('R','sit',0.5); G.busy=false;
+      {
+        G.busy=true; say('Right foot is on the floor','good',1500); await tween(B,'sway',0,0.5);
+        setArm('L','propF',0.6); setArm('R','propF',0.6); G.busy=false; L2.phase='pivot';
+        // turning the hips brings the left leg around with them; it lowers to the floor as he squares up
+        const leftFor=h=>({w:h, d:smooth(-50,-88,h)});
+        Object.assign(LT,{active:true,lift:0,thrown:false,warned:false,baseLean:8,throwKey:'ArrowLeft',wrongKey:'ArrowRight',twist:-14,
+          onThrow:async q=>{const nh=Math.max(-90,B.heading-50*q), t=-nh/90, lf=leftFor(nh);
+            tween(B,'py',lerp(-0.38,-0.24,t),0.35); tween(B.legW,'L',lf.w,0.35,easeOut); tween(B.drop,'L',lf.d,0.35);
+            await tween(B,'heading',nh,0.35,easeOut); feetPhase();
+            if(nh<=-90)pivotDone(); else if(nh<=-50)say('Left leg is coming over the edge','',1300);},
+          onWrong:()=>{const nh=Math.min(0,B.heading+10), lf=leftFor(nh); tween(B.legW,'L',lf.w,0.3); tween(B.drop,'L',lf.d,0.3); tween(B,'heading',nh,0.3).then(feetPhase);}});
+        coach('One foot is down. Now turn his hips toward the edge: hold ↓ to lift, then throw ←. His left leg will come around with his hips.'); feetPhase();
+      }
+    } else feetPhase();
+  }
+}
+async function pivotDone(){
+  if(G.state!=='feet')return; G.state='feetDone'; LT.active=false; B.lift=0;
+  say('Short sitting at the edge','good',1500); coach('He faces the edge with both feet on the floor.');
+  tween(B.legW,'L',-90,0.5); tween(B.legW,'R',-90,0.5); await tween(B,'lean',10,0.5); await wait(500); showQuestion('m5');
+}
+/* --- balance --- */
+const BA={x:0,f:0,vx:0,vf:0,t:0,next:1.6,push:null,pushT:0,need:12,safe:5,fail:13};
+function balanceKey(k){
+  if(G.busy)return;
+  if(k==='ArrowLeft')BA.vx+=8; else if(k==='ArrowRight')BA.vx-=8; else if(k==='ArrowUp')BA.vf-=8; else if(k==='ArrowDown')BA.vf+=8;
+}
+function balanceUpdate(dt){
+  if(G.busy)return;
+  BA.next-=dt;
+  if(BA.next<=0){const a=Math.random()*Math.PI*2, m=7+Math.random()*6; BA.push={x:Math.cos(a)*m,f:Math.sin(a)*m*0.9};BA.pushT=0.18;BA.showT=0.9;BA.next=1.5+Math.random()*1.1;}
+  let px=0,pf=0; if(BA.pushT>0){BA.pushT-=dt;px=BA.push.x/0.18;pf=BA.push.f/0.18;}
+  BA.vx+=(3.2*BA.x-2.2*BA.vx+px)*dt; BA.vf+=(3.2*BA.f-2.2*BA.vf+pf)*dt;
+  BA.x+=BA.vx*dt; BA.f+=BA.vf*dt; if(BA.showT>0)BA.showT-=dt;
+  B.sway=BA.x; B.lean=12+BA.f;
+  const r=Math.hypot(BA.x,BA.f);
+  if(r<BA.safe){BA.t+=dt;}
+  meter(BA.t/BA.need,BA.t.toFixed(1)+' of 12 s');
+  if(r>BA.fail){balanceFall();return;}
+  if(BA.t>=BA.need&&G.state==='balance')finishL2();
+}
+async function balanceFall(){
+  G.busy=true; G.stats.losses++;
+  const dir=Math.abs(BA.f)>Math.abs(BA.x)?(BA.f>0?'forward':'backward'):'to the side';
+  say('He lost his balance '+dir,'bad',1600);
+  coach(dir==='forward'?'He tipped forward past his base of support. Correct sooner with ↑ to push his trunk back up on his locked arms.':dir==='backward'?'He tipped backward. Correct sooner with ↓ to bring his trunk forward over his base.':'He drifted sideways past his hand. Correct sooner, with small taps in the opposite direction.');
+  await Promise.all([tween(B,'sway',clamp(BA.x*2,-25,25),0.3),tween(B,'lean',clamp(12+BA.f*2,-10,45),0.3)]);
+  await wait(400); Object.assign(BA,{x:0,f:0,vx:0,vf:0,next:1.8,pushT:0});
+  await Promise.all([tween(B,'sway',0,0.6),tween(B,'lean',12,0.6)]); G.busy=false;
+}
+function drawBalance(){
+  const w=150,h=150,x=12,y=12; hudBox(x,y,w,h);
+  const cx=x+w/2, cy=y+h/2+6, sc=4.2;
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.textAlign='center';ctx.fillStyle='#5A6677';ctx.fillText('TRUNK OVER BASE',cx,y+15);
+  ctx.beginPath();ctx.arc(cx,cy,BA.fail*sc,0,7);ctx.fillStyle='rgba(183,60,52,.12)';ctx.fill();ctx.strokeStyle='#B73C34';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,BA.safe*sc,0,7);ctx.fillStyle='rgba(47,142,91,.25)';ctx.fill();ctx.strokeStyle='#1E7044';ctx.stroke();
+  const dx=cx-BA.x*sc, dy=cy+BA.f*sc; // screen view: his right is screen-left
+  ctx.beginPath();ctx.arc(clamp(dx,x+6,x+w-6),clamp(dy,y+20,y+h-6),6,0,7);ctx.fillStyle='#17202B';ctx.fill();
+  if(BA.showT>0&&BA.push){const a=Math.atan2(BA.push.f,-BA.push.x);ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.strokeStyle='#9C5A06';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-BA.fail*sc*0.9,0);ctx.lineTo(-BA.fail*sc*0.45,0);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-BA.fail*sc*0.45,0);ctx.lineTo(-BA.fail*sc*0.55,-6);ctx.lineTo(-BA.fail*sc*0.55,6);ctx.closePath();ctx.fillStyle='#9C5A06';ctx.fill();ctx.restore();
+    ctx.fillStyle='#9C5A06';ctx.fillText('PUSH',cx,y+h-6);}
+  ctx.fillStyle='#5A6677';ctx.font='700 9px "JetBrains Mono", monospace';ctx.fillText('fwd',cx,y+h-18+ (BA.showT>0?-10:0));
+}
+async function finishL2(){
+  G.state='done2'; renderSteps(9); coach('Marcus is short sitting at the edge of his bed, stable on locked arms, with his wheelchair beside him.');
+  burst(); say('Stable short sitting!','good',2200); await Promise.all([tween(B,'sway',0,0.4),tween(B,'lean',12,0.4)]); await wait(1100);
+  const secs=Math.round((performance.now()-G.stats.t0)/1000), mm=Math.floor(secs/60), ss=String(secs%60).padStart(2,'0');
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  openModal(`<p class="eyebrow">Level 2 complete</p><h2>Ready at the edge of the bed</h2>
+    <p>Marcus locked his elbows, positioned his legs one at a time, scooted to the edge using the head–hips relationship, got his feet to the floor, and held a stable base in short sitting.</p>
+    <div class="stats"><div class="stat"><b>${mm}:${ss}</b><span>Total time</span></div><div class="stat"><b>${G.stats.wrong}</b><span>Strategy misses</span></div><div class="stat"><b>${pct(G.stats.perfLifts,G.stats.lifts)}%</b><span>Perfect lifts</span></div><div class="stat"><b>${pct(G.stats.syncs,G.stats.pulls)}%</b><span>Pulls in sync</span></div></div>
+    <p class="muted">Falls forward: ${G.stats.falls} · Buttocks dropped: ${G.stats.drops} · Balance losses: ${G.stats.losses}</p>
+    <div class="row"><button type="button" class="btn" id="toL3">Continue to Level 3</button><button type="button" class="btn ghost" id="again">Play Level 2 again</button><button type="button" class="btn ghost" id="menu">All levels</button></div>`);
+  $('again').addEventListener('click',()=>{closeModal();startLevel(2);}); $('toL3').addEventListener('click',()=>{closeModal();startLevel(3);});
+  $('menu').addEventListener('click',levelMenu);
+  panel.innerHTML=`<p class="eyebrow">Level 2 complete</p><h2>Short sitting</h2><p>Marcus is short sitting at the edge of his bed with both feet on the floor, propped forward on locked arms. His wheelchair is beside him.</p><p class="muted">Next: positioning the wheelchair and the transfer.</p><div class="row"><button type="button" class="btn" id="again2">Restart Level 2</button><button type="button" class="btn ghost" id="menu2">Open the level menu</button></div>`;focusView();
+  $('again2').addEventListener('click',()=>startLevel(2)); $('menu2').addEventListener('click',levelMenu);
+}
+
+/* ================= LEVEL 3: bed to wheelchair ================= */
+Object.assign(Q,{
+  n1:{step:0,eyebrow:'Level 3 · Decision 1 · Wheelchair position',title:'Where should the wheelchair be?',
+    prompt:'Marcus is short sitting at the edge of his bed, stable on locked arms. His wheelchair is beside the bed on his left, but it’s too far away and nearly parallel to the bed.',
+    choices:[
+      {id:'ok',ok:true,text:'Beside his hip at a 20–45° angle to the bed, with the front corner of the seat as close to his hip as possible.',fb:'<strong>Correct.</strong> Parking the chair as close as possible at a 20–45° angle, with the front corner of the seat and the near caster right up against the bed beside his hip, minimizes the gap. That makes the transfer easier and safer and reduces the forces on his arms while they bear his weight.'},
+      {id:'para',text:'Parallel to the bed, a few inches away.',fb:'<strong>The gap is the problem.</strong> Any space between the bed and the chair makes the transfer harder and less safe. Angle the chair 20–45° and bring the rear wheel and caster right up to the bed.'},
+      {id:'face',text:'Facing the bed, with the front casters touching the mattress.',fb:'<strong>Then he’d be transferring over the footrests.</strong> Facing the bed puts the front rigging between him and the seat. Beside the bed at an angle gives him a short, direct path.'},
+      {id:'far',text:'Leave it where it is; he can reach far enough.',fb:'<strong>Too far.</strong> A larger gap means a longer, riskier transfer and more force through his arms. Move the chair in first.'}
+    ],next:'n2'},
+  n2:{step:1,eyebrow:'Level 3 · Decision 2 · Grip',title:'How will he hold the chair to move it?',
+    prompt:'Marcus has strong wrist extensors and biceps but no active finger flexors. He needs to pull the wheelchair closer from where he sits.',
+    choices:[
+      {id:'ok',ok:true,text:'Extend his wrist so his fingers curl passively (tenodesis), hook the armrest, and pull with his biceps.',fb:'<strong>Right.</strong> Active wrist extension tightens his finger flexor tendons and curls his fingers into a tenodesis grasp. It’s a weak grip, so he hooks the armrest rather than squeezing it, and his biceps do the pulling. Props on his other arm keep him balanced.'},
+      {id:'flex',text:'Flex his wrist to close his fingers around the armrest.',fb:'<strong>That opens his hand.</strong> With tenodesis, wrist flexion opens the fingers and wrist extension closes them.'},
+      {id:'squeeze',text:'Squeeze the armrest with his finger flexors.',fb:'<strong>He has no active finger flexors.</strong> They’re innervated at C8. He has to rely on tenodesis.'},
+      {id:'push',text:'Push the chair into place with his triceps.',fb:'<strong>Triceps aren’t available at C6.</strong> He pulls with his biceps instead.'}
+    ],next:'position'},
+  n3:{step:4,eyebrow:'Level 3 · Decision 3 · Clear the side',title:'What about the armrest and footplate?',
+    prompt:'The chair is angled in and both wheel locks are engaged (the far one was left on overnight). The chair has a swing-away armrest and folding footplates on the side next to the bed.',
+    choices:[
+      {id:'ok',ok:true,text:'Swing the near armrest up and back out of the way, and fold the near footplate up.',fb:'<strong>Correct.</strong> Swinging the armrest away clears the path for his buttocks. Repositioning the front rigging keeps it from injuring him or interfering with the transfer.'},
+      {id:'leave',text:'Leave both in place; he’ll lift over them.',fb:'<strong>That’s how injuries happen.</strong> He’d have to lift higher to clear the armrest, and his feet and shins could catch on the footplate.'},
+      {id:'floor',text:'Take the armrest off and set it on the floor.',fb:'<strong>His armrest swings away, so it doesn’t need to come off.</strong> And an armrest left on the floor can get damaged and won’t be where he needs it later.'},
+      {id:'after',text:'Fold the footplate after he’s in the chair.',fb:'<strong>Too late.</strong> During the transfer the footplate would be in the way of his feet and could injure his legs.'}
+    ],next:'clear'},
+  n4:{step:6,eyebrow:'Level 3 · Decision 4 · Hand placement',title:'Where should his hands go for the transfer?',
+    prompt:'His feet are flat with his tibias vertical, angled toward the chair. He’s about to lift and swing his buttocks toward the wheelchair.',
+    choices:[
+      {id:'ok',ok:true,text:'Trailing hand on the bed lateral to his thigh. Leading hand far enough toward the chair to leave room for his buttocks to land, a bit more forward than the trailing hand. Elbows locked, fingers curled.',fb:'<strong>Correct.</strong> His hands are in front of his hips, far enough forward to lean on but not so far that he can’t pivot. Placing the leading hand more forward than the trailing hand improves forward stability, and leaving space lets his buttocks land. About 45° between trunk and humerus, elbows locked, and fingers curled (draped over an edge if possible) to protect his wrists and tenodesis.'},
+      {id:'near',text:'Leading hand right next to his hip.',fb:'<strong>There’d be nowhere for his buttocks to land.</strong> Place the leading hand far enough away to leave space for them.'},
+      {id:'knees',text:'Both hands far forward, near his knees.',fb:'<strong>Too far forward to pivot on.</strong> His hands should be in front of his hips, but not so far that he can’t pivot on them when he leans forward.'},
+      {id:'side',text:'Hands wide to the sides so he can push himself sideways.',fb:'<strong>The sideways motion doesn’t come from pushing sideways.</strong> He swings his head and twists his shoulders; his arms push straight down. Pushing sideways on the wheelchair would make it slide.'}
+    ],next:'hop1'}
+});
+const STEPS3=['Chair spot','Grip','Position chair','Brakes','Clear the side','Set feet','Hands','Transfer 1','Adjust legs','Transfer 2','Feet up'];
+
+/* --- generic hold-a-key task --- */
+const HOLD={key:null,t:0,need:0.7,label:'',onDone:null,early:''};
+function holdStart(key,need,label,onDone,early){Object.assign(HOLD,{key,t:0,need,label,onDone,early});}
+function holdUpdate(dt){
+  if(!HOLD.key||G.busy)return;
+  if(down.has(HOLD.key)){HOLD.t+=dt; if(HOLD.t>=HOLD.need){const f=HOLD.onDone;HOLD.key=null;HOLD.t=0;f&&f();}}
+  else if(HOLD.t>0){HOLD.t=0; if(HOLD.early)say(HOLD.early,'bad',1300);}
+}
+function drawHoldBar(){
+  if(!HOLD.key)return;
+  const w=Math.min(250,W*0.55), h=56, x=12, y=12; hudBox(x,y,w,h);
+  const bx=x+12, bw=w-24, by=y+28, bh=12;
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.textAlign='left';ctx.fillStyle='#5A6677';ctx.fillText(HOLD.label,bx,y+18);
+  ctx.fillStyle='#E3E8EF';ctx.fillRect(bx,by,bw,bh); ctx.fillStyle='#1E7044';ctx.fillRect(bx,by,bw*clamp(HOLD.t/HOLD.need,0,1),bh);
+}
+function legAnim(key,v,d=0.25){return tween(B.tlift,key,v,d);}
+
+/* --- level 3 state --- */
+const L3={phase:'',grip:0,target:'front',leg:'L',prog:0,P0:null,P1:null};
+const footFinal=s=>{chairPose(); const p=cAt(0.52,s*0.1,0); return [p[0],p[1]];};
+const curFoot=k=>B.footW[k].slice();
+Object.assign(START,{
+  position(){
+    openModal(`<p class="eyebrow">Level 3 · Skill 1 · Position the wheelchair</p><h2>Hook, pull, angle</h2>
+      <p>Marcus props on his extended right arm on the bed and leans toward the chair. He reaches with his left hand, extends his wrist so his fingers curl around the armrest (tenodesis), and pulls with his biceps.</p>
+      <p>Pulling the front of the armrest brings the front corner of the seat toward his hip. Pulling the back brings the rear wheel in and makes the chair more parallel to the bed. Get the front corner right beside his hip with the chair angled 20–45°.</p>
+      ${keysHTML([['ArrowLeft','←','reach front of armrest'],['ArrowRight','→','reach back of armrest'],['ArrowUp','↑','hold · extend wrist (grip)'],['b','B','pull'],['ArrowDown','↓','push away']])}
+      <p class="muted">Hold ↑ until the grip meter fills, then press B while still holding ↑. If his wrist relaxes, his fingers open and he loses the chair.</p>
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',async()=>{closeModal(); G.state='position'; L3.grip=0; L3.target='front'; B.grip='front';
+      l2Panel(2,'Level 3 · Skill 1 · Position the wheelchair','Bring the chair in');
+      positionPhase();
+      setArm('R','propSide',0.6); setArm('L','chair',0.8); await tween(B,'sway',-16,0.6);
+      coach('He props on his right arm and reaches for the front of the armrest. Hold ↑ to extend his wrist and close his fingers.');});
+  },
+  brakes(){
+    openModal(`<p class="eyebrow">Level 3 · Skill 2 · Wheel locks</p><h2>Lock the near brake</h2>
+      <p>Still propped on his right arm, Marcus pushes the near wheel-lock lever forward with the heel of his hand until it locks.</p>
+      <div class="fact"><span class="k">Clinical tip</span>The far wheel lock is already on. When getting into bed at night, people with SCI often leave the far lock engaged, so the next morning they only have to reach the near one while setting up the transfer.</div>
+      ${keysHTML([['ArrowDown','↓','hold · push the lever']])}
+      <p class="muted">Hold ↓ until the lever locks. Letting go early leaves it unlocked.</p>
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal(); G.state='brakes'; l2Panel(3,'Level 3 · Skill 2 · Wheel locks','Lock it down'); brakeStep('R');});
+  },
+  clear(){
+    G.state='clear'; l2Panel(4,'Level 3 · Skill 3 · Clear the side','Armrest up, footplate up');
+    l2Now('↑','Swing the armrest away','Hold ↑ to lift the near armrest up and back out of the way, hooking it with his wrist.',[['ArrowUp','↑','hold · swing armrest']],0);
+    $('meterLab').textContent='Side cleared'; meter(0,'0%');
+    B.grip='arm'; setArm('L','chair',0.6); tween(B,'sway',-14,0.5);
+    holdStart('ArrowUp',0.7,'SWING ARMREST · hold ↑',async()=>{
+      G.busy=true; await tween(CH,'armR',1,0.6); say('Armrest swung away','good',1200); meter(0.5,'50%');
+      B.grip='foot'; setArm('L','chair',0.7); await tween(B,'lean',38,0.6); G.busy=false;
+      l2Now('↓','Fold the footplate','Leaning forward with his right arm stabilizing, he hooks the near footplate with his hand and flips it up. Hold ↓.',[['ArrowDown','↓','hold · fold footplate']],0);
+      coach('He leans forward to reach the footplate. Hold ↓ to flip it up.');
+      holdStart('ArrowDown',0.6,'FOLD FOOTPLATE · hold ↓',async()=>{
+        G.busy=true; await tween(CH,'footR',1,0.5); say('Footplate folded','good',1200); meter(1,'100%');
+        setArm('L','propF',0.6); setArm('R','propF',0.6); tween(B,'sway',0,0.6); await tween(B,'lean',10,0.6); G.busy=false;
+        await wait(300); START.feetSet();
+      },'He let go before the footplate flipped up.');
+    },'He let go before the armrest cleared.');
+    coach('Hold ↑ to swing the near armrest up and back.');
+  },
+  feetSet(){
+    openModal(`<p class="eyebrow">Level 3 · Skill 4 · Set the feet</p><h2>Flat, vertical, angled toward the chair</h2>
+      <p>Properly positioned legs bear weight during the transfer even without muscle activity, and they help stabilize his trunk. Marcus sets each foot flat on the floor with his tibias vertical, angled toward the chair.</p>
+      <p>He lifts one thigh at a time with his forearm and lets the unweighted foot swing into position.</p>
+      ${keysHTML([['ArrowDown','↓','forearm under thigh'],['b','B','hold · lift thigh'],['ArrowRight','→','swing foot toward chair']])}
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal(); G.state='feetSet';
+      const b=buildBody(performance.now()); B.footW={L:[b.legs[1].ank[0],b.legs[1].ank[1]],R:[b.legs[-1].ank[0],b.legs[-1].ank[1]]};
+      Object.assign(L3,{leg:'L',phase:'place',moved:0});
+      l2Panel(5,'Level 3 · Skill 4 · Set the feet','Feet ready to bear weight'); legStep('feetSet');});
+  },
+  hop1(){
+    openModal(`<p class="eyebrow">Level 3 · Skill 5 · Transfer, part 1</p><h2>Lift, swing, keep the head down</h2>
+      <p>Marcus leans forward on his locked arms, tucks his chin, and rolls his head down. Pivoting on his arms lifts his buttocks. With his buttocks lifted, he swings his head and twists his shoulders away from the chair, and his buttocks swing toward it.</p>
+      <div class="fact"><span class="k">Watch for</span>Lifting the head drops the buttocks. Pivoting past the balance point causes a forward fall. His arms push straight down: pushing sideways on a wheelchair makes it slide.</div>
+      ${keysHTML([['ArrowDown','↓','hold · lean, tuck, lift'],['ArrowLeft','←','swing head and shoulders away from chair']])}
+      <p class="muted">On screen, the chair is to the right, so “away” is ←. This first hop moves him along the bed edge toward the chair.</p>
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',async()=>{closeModal(); G.state='hop';
+      l2Panel(7,'Level 3 · Skill 5 · Transfer, part 1','Toward the chair');
+      L3.P0=[B.px,B.py]; L3.P1=[B.px+0.24,B.py-0.04]; L3.prog=0; L3.h0=B.heading; L3.h1=B.heading-8;
+      B.handW={R:[B.px-0.27,B.py-0.06,0.03],L:[B.px+0.42,B.py-0.12,0.03]};
+      setArm('L','world',0.6); setArm('R','world',0.6); await tween(B,'lean',10,0.4);
+      hopPhase(1); startHop(1);});
+  },
+  adjust(){
+    openModal(`<p class="eyebrow">Level 3 · Skill 6 · Adjust the legs mid-transfer</p><h2>Reset the feet</h2>
+      <p>His buttocks have moved toward the chair, but his feet stayed where they were. Before the second hop, he props on his right arm, hooks his left forearm under each thigh, and lifts so the foot swings farther toward the chair.</p>
+      ${keysHTML([['ArrowDown','↓','hook forearm under thigh'],['b','B','hold · lift thigh'],['ArrowRight','→','swing foot toward chair']])}
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',async()=>{closeModal(); G.state='adjust'; Object.assign(L3,{leg:'L',phase:'place',moved:0});
+      l2Panel(8,'Level 3 · Skill 6 · Adjust the legs','Feet under him again');
+      setArm('R','propSide',0.5); await tween(B,'sway',8,0.4); legStep('adjust');});
+  },
+  hop2(){
+    openModal(`<p class="eyebrow">Level 3 · Skill 7 · Transfer, part 2</p><h2>Into the chair</h2>
+      <p>Trailing hand on the bed beside his right thigh, leading hand on the far side of the seat. One strong lift to his balance point, then swing his head and shoulders away from the chair so his buttocks land on the seat.</p>
+      <p class="muted">He needs a full lift (green) to clear the wheel. Keep holding ↓ through the swing.</p>
+      ${keysHTML([['ArrowDown','↓','hold · lift'],['ArrowLeft','←','swing away from the chair']])}
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',async()=>{closeModal(); G.state='hop';
+      l2Panel(9,'Level 3 · Skill 7 · Transfer, part 2','Onto the seat');
+      chairPose(); const seat=add(CH.c,mul(CH.u,-0.04));
+      L3.P0=[B.px,B.py]; L3.P1=[seat[0],seat[1]]; L3.prog=0; L3.h0=B.heading; L3.h1=CH.h/D; if(L3.h1>0)L3.h1-=360;
+      B.handW={R:[B.px-0.25,B.py-0.04,0.03],L:chairPoint('seatFar')};
+      setArm('L','world',0.6); setArm('R','world',0.6); await tween(B,'sway',0,0.4);
+      hopPhase(2); startHop(2);});
+  },
+  feetUp(){
+    openModal(`<p class="eyebrow">Level 3 · Skill 8 · Feet onto the footplates</p><h2>Finish the job</h2>
+      <p>Marcus is in the chair. He flips the near footplate back down, then leans forward with one arm stabilizing his trunk. With his free forearm under one thigh he lifts, and as the foot gets high enough he pushes it forward onto the footplate. Then the other leg. Last, he swings the armrest back into place.</p>
+      ${keysHTML([['ArrowDown','↓','forearm under thigh / footplate down'],['b','B','hold · lift thigh'],['ArrowRight','→','push foot onto footplate'],['ArrowUp','↑','hold · armrest back']])}
+      <button type="button" class="btn" id="mGo">Start</button>`);
+    $('mGo').addEventListener('click',async()=>{closeModal(); G.state='feetUp';
+      l2Panel(10,'Level 3 · Skill 8 · Feet onto the footplates','Feet up, armrest down');
+      l2Now('↓','Footplate down','Lean forward and push the near footplate back down with his hand. Hold ↓.',[['ArrowDown','↓','hold · footplate down']],0);
+      $('meterLab').textContent='Feet on footplates'; meter(0,'0%');
+      B.grip='foot'; setArm('R','chair',0.6); await tween(B,'lean',34,0.5);
+      holdStart('ArrowDown',0.5,'FOOTPLATE DOWN · hold ↓',async()=>{G.busy=true;await tween(CH,'footR',0,0.4);await tween(B,'lean',10,0.4);setArm('R','sit',0.5);G.busy=false;
+        Object.assign(L3,{leg:'R',phase:'place',moved:0}); legStep('feetUp');},'He let go before the footplate came down.');
+      coach('Hold ↓ to push the footplate down.');});
+  }
+});
+/* position */
+function positionPhase(){
+  const a=chairAngle(), ok=CH.gF<=0.06&&CH.xf<=0.16&&a>=20&&a<=45;
+  l2Now('↔','Hook, grip, pull',`Reaching for the <b>${L3.target==='front'?'front':'back'}</b> of the armrest. Hold ↑ to grip with tenodesis, then press B to pull. ← and → switch where he hooks; ↓ pushes the chair away a little.`,
+    [['ArrowLeft','←','front'],['ArrowRight','→','back'],['ArrowUp','↑','hold · grip'],['b','B','pull'],['ArrowDown','↓','push']],down.has('ArrowUp')?3:2);
+  $('meterLab').textContent='Front corner to his hip'; const dist=Math.hypot(CH.gF,CH.xf-0.1); meter(1-clamp(dist/0.4,0,1),Math.round(dist*100)+' cm away · '+Math.round(a)+'°');
+  return ok;
+}
+async function positionKey(k){
+  if(G.busy)return;
+  if(k==='ArrowLeft'||k==='ArrowRight'){const t=k==='ArrowLeft'?'front':'rear'; if(L3.target===t)return; L3.target=t; B.grip=t; L3.grip=0; positionPhase(); return;}
+  if(k==='ArrowDown'){G.busy=true; const key=L3.target==='front'?'gF':'gR'; tween(B,'sway',-10,0.15).then(()=>tween(B,'sway',-16,0.3)); await tween(CH,key,Math.min(0.4,CH[key]+0.06),0.3); G.busy=false; positionCheck(); return;}
+  if(k!=='b')return;
+  if(!down.has('ArrowUp')||L3.grip<0.4){say('No grip. Hold ↑ to extend his wrist first.','bad',1400);coach('Without wrist extension his fingers stay open and slide off the armrest. Hold ↑ until the grip meter fills, then pull.');return;}
+  const q=L3.grip>=0.8?1:0.5; G.busy=true;
+  say(q===1?'Good tenodesis grip. Pull!':'Weak grip. His fingers slipped a little.',q===1?'good':'warn',1100);
+  tween(B,'sway',-22,0.15).then(()=>tween(B,'sway',-16,0.3));
+  if(L3.target==='front'){tween(CH,'xf',Math.max(0.1,CH.xf-0.12*q),0.35); await tween(CH,'gF',Math.max(0.01,CH.gF-0.09*q),0.35);}
+  else await tween(CH,'gR',Math.max(CH.gF,CH.gR-0.1*q),0.35);
+  G.busy=false; positionCheck();
+}
+function positionUpdate(dt){
+  if(G.busy)return;
+  if(down.has('ArrowUp'))L3.grip=Math.min(1,L3.grip+dt/0.5); else L3.grip=Math.max(0,L3.grip-dt*3);
+}
+async function positionCheck(){
+  const ok=positionPhase(), a=chairAngle();
+  if(ok){G.state='positionDone';say('Chair in position','good',1500);coach(`Front corner of the seat beside his hip, caster against the bed, chair angled ${Math.round(a)}°.`);await wait(700);START.brakes();return;}
+  const inFront=CH.gF<=0.06&&CH.xf<=0.16;
+  if(inFront&&a>45)coach('The front corner is at his hip, but the chair is angled too steeply. Hook the back of the armrest (→) and pull the rear wheel in a little.');
+  else if(inFront&&a<20)coach('The front corner is at his hip, but the chair is too parallel to the bed. Push the back away (→ then ↓) to open the angle.');
+  else coach('Bring the front corner of the seat to his hip: hook the front of the armrest (←) and pull.');
+}
+function drawChairHUD(){
+  const w=Math.min(230,W*0.5), h=112, x=12, y=12; hudBox(x,y,w,h);
+  const cx=x+58, cy=y+82, r=44, a=chairAngle();
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.textAlign='left';ctx.fillStyle='#5A6677';ctx.fillText('CHAIR ANGLE',x+12,y+16);
+  ctx.lineCap='butt';ctx.lineWidth=10;
+  ctx.beginPath();ctx.arc(cx,cy,r,-Math.PI/2,0);ctx.strokeStyle='#E3E8EF';ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,r,-20*D,-45*D,true);ctx.strokeStyle='#1E7044';ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(-a*D)*(r+6),cy+Math.sin(-a*D)*(r+6));ctx.strokeStyle='#17202B';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+  ctx.fillStyle='#17202B';ctx.font='800 13px "JetBrains Mono", monospace';ctx.fillText(Math.round(a)+'°',cx+6,cy-6);
+  const gx=x+122, gw=w-134;
+  const dist=Math.hypot(CH.gF,CH.xf-0.1);
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.fillStyle='#5A6677';ctx.fillText('CORNER TO HIP',gx,y+30);
+  ctx.fillStyle='#E3E8EF';ctx.fillRect(gx,y+36,gw,10);ctx.fillStyle='#1E7044';ctx.fillRect(gx,y+36,gw*0.08/0.5,10);
+  ctx.fillStyle='#2C5C9C';ctx.fillRect(gx+gw*clamp(dist/0.5,0,1)-1.5,y+32,3,18);
+  ctx.fillStyle='#5A6677';ctx.fillText('GRIP (↑)',gx,y+66);
+  ctx.fillStyle='#E3E8EF';ctx.fillRect(gx,y+72,gw,10);ctx.fillStyle=L3.grip>=0.8?'#1E7044':'#9C5A06';ctx.fillRect(gx,y+72,gw*L3.grip,10);
+  ctx.fillStyle='#5A6677';ctx.fillText('hooking: '+(L3.target==='front'?'front':'back'),gx,y+100);
+}
+/* brakes */
+function brakeStep(side){
+  B.grip=side==='R'?'brakeR':'brakeL'; setArm('L','chair',0.6); tween(B,'sway',side==='R'?-16:-24,0.5);
+  l2Now(side==='R'?'1':'2',side==='R'?'Near wheel lock':'Far wheel lock',side==='R'?'Push the near lever forward with the heel of his hand. Hold ↓ until it locks.':'Lean farther across the seat and push the far lever. Hold ↓ until it locks.',[['ArrowDown','↓','hold · push lever']],0);
+  $('meterLab').textContent='Wheel locks'; meter(0.5,'1 of 2 (far lock already on)');
+  coach(side==='R'?'Hold ↓ to push the near wheel lock forward.':'Now the far lock. Hold ↓.');
+  holdStart('ArrowDown',0.8,(side==='R'?'NEAR':'FAR')+' WHEEL LOCK · hold ↓',async()=>{
+    G.busy=true; await tween(CH,side==='R'?'brakeR':'brakeL',1,0.25); say((side==='R'?'Near':'Far')+' lock engaged','good',1100); G.busy=false;
+    {meter(1,'2 of 2');G.state='brakesDone';setArm('L','propF',0.6);setArm('R','propF',0.6);await tween(B,'sway',0,0.6);await wait(300);showQuestion('n3');}
+  },'He let go too soon. The lock isn’t engaged.');
+}
+/* legs: feetSet / adjust / feetUp share one routine */
+function legStep(mode){
+  const key=L3.leg, side=key==='L'?'left':'right', ph=L3.phase;
+  const title={feetSet:`Set his ${side} foot`,adjust:`Re-set his ${side} foot`,feetUp:`${side[0].toUpperCase()+side.slice(1)} foot onto the footplate`}[mode];
+  const swing=mode==='feetUp'?'push foot onto footplate':'swing foot toward chair';
+  const html=ph==='place'?`Place his forearm under his ${side} thigh.`:`Hold B to lift the ${side} thigh, then press → to ${swing}. Release B to set it down.`;
+  l2Now(key,title,html,[['ArrowDown','↓','forearm under thigh'],['b','B','hold · lift'],['ArrowRight','→',swing]],ph==='place'?0:(down.has('b')?2:1));
+  $('meterLab').textContent=mode==='feetUp'?'Feet on footplates':'Feet in position'; meter(L3.moved/2,L3.moved+' of 2');
+}
+async function l3LegKey(k,mode){
+  if(G.busy)return; const key=L3.leg, s=key==='L'?1:-1;
+  if(L3.phase==='place'){
+    if(k!=='ArrowDown')return say('Next: ↓ forearm under the thigh','bad',1200);
+    G.busy=true; B.pullLeg=s; const arm=mode==='feetUp'?(s>0?'R':'L'):'L';
+    L3.arm=arm; coach(mode==='feetUp'?`Leaning forward, he stabilizes with one arm and places the other forearm under his ${s>0?'left':'right'} thigh.`:`His left forearm goes under his ${s>0?'left':'right'} thigh.`);
+    if(mode==='feetUp')await tween(B,'lean',26,0.4);
+    await setArm(arm,'pullLeg',0.5); G.busy=false; L3.phase='lift'; legStep(mode); return;
+  }
+  if(k==='b'){legAnim(key,1);legStep(mode);return;}
+  if(k!=='ArrowRight')return;
+  if(!down.has('b')){say('Lift first: hold B','warn',1200);coach('The foot only swings when that thigh is lifted and the foot is unweighted. Hold B, then press →.');return;}
+  G.busy=true;
+  if(mode==='feetUp'){await tween(B.footUp,key,1,0.45); say('Foot on the footplate','good',1000);}
+  else{const tgt=footFinal(s), cur=curFoot(key), f=mode==='feetSet'?0.4:0.7, nx=lerpV([cur[0],cur[1],0],[tgt[0],tgt[1],0],f);
+    await Promise.all([tween(B.footW[key],0,nx[0],0.4),tween(B.footW[key],1,nx[1],0.4)]); say('Foot swung into place','good',1000);}
+  await legAnim(key,0,0.2); await setArm(L3.arm,mode==='feetUp'?'sit':(mode==='adjust'?'propF':'propF'),0.4);
+  if(mode==='feetUp')await tween(B,'lean',10,0.3);
+  L3.moved++; G.busy=false;
+  if(L3.moved<2){L3.leg=key==='L'?'R':'L';L3.phase='place';legStep(mode);return;}
+  if(mode==='feetSet'){G.state='feetDone';say('Feet flat, tibias vertical, angled toward the chair','good',1700);coach('His legs are ready to bear weight and stabilize his trunk.');await wait(600);showQuestion('n4');}
+  else if(mode==='adjust'){G.state='adjustDone';setArm('R','propF',0.4);await tween(B,'sway',0,0.4);say('Feet re-set under him','good',1400);await wait(500);START.hop2();}
+  else{
+    L3.phase='arm'; l2Now('↑','Armrest back','Hold ↑ to swing the armrest back down into place.',[['ArrowUp','↑','hold · armrest down']],0); coach('Last step: hold ↑ to bring the armrest back.');
+    B.grip='arm'; setArm('R','chair',0.5);
+    holdStart('ArrowUp',0.6,'ARMREST BACK · hold ↑',async()=>{G.busy=true;await tween(CH,'armR',0,0.6);setArm('R','sit',0.5);G.busy=false;finishL3();},'He let go before the armrest was back.');
+  }
+}
+/* hops */
+function hopPhase(n){
+  l2Now(n===1?'1':'2',n===1?'Lift and swing toward the chair':'Lift and swing onto the seat','Hold ↓ to lean forward, tuck his chin, and roll his head down. In the green, press ← to swing his head and shoulders away from the chair while still holding ↓.',[['ArrowDown','↓','hold · lift'],['ArrowLeft','←','swing away from chair']],0);
+  $('meterLab').textContent=n===1?'Along the bed edge':'Onto the seat'; meter(L3.prog,Math.round(L3.prog*100)+'%');
+}
+function startHop(n){
+  Object.assign(LT,{active:true,lift:0,thrown:false,warned:false,baseLean:10,throwKey:'ArrowLeft',wrongKey:'ArrowRight',twist:14,
+    onThrow:q=>hopThrow(n,q),
+    onWrong:()=>{coach('Swinging his head toward the chair moves his buttocks away from it. And his arms push straight down: pushing sideways on the wheelchair can make it slide.');}});
+  coach('Hold ↓ to lift.');
+}
+async function hopThrow(n,q){
+  let gain=q===1?(n===1?1:1):q>0.5?0.5:(n===1?0.25:0);
+  if(n===2&&q<0.5){say('Not enough lift. His buttocks caught on the tire.','bad',1600);coach('He needs a full lift, to his balance point, to clear the wheel. Hold ↓ into the green before swinging.');return;}
+  L3.prog=Math.min(1,L3.prog+gain); const t=L3.prog;
+  const x=lerp(L3.P0[0],L3.P1[0],t), y=lerp(L3.P0[1],L3.P1[1],t), h=lerp(L3.h0,L3.h1,t);
+  const tw=[tween(B,'px',x,0.35,easeOut),tween(B,'py',y,0.35,easeOut),tween(B,'heading',h,0.35,easeOut)];
+  if(n===2)tw.push(tween(B,'pz',0.02*t,0.35));
+  // hands stay planted; the trailing (bed) hand follows for hop 1
+  await Promise.all(tw); hopPhase(n);
+  if(t<1){if(n===2)coach('His buttocks are on the front edge of the seat. Lift again and finish the swing.');return;}
+  LT.active=false; B.lift=0; G.state='hopDone';
+  if(n===1){say('Halfway: along the edge toward the chair','good',1500);coach('His buttocks moved toward the chair, but his feet stayed put.');await tween(B,'lean',10,0.3);await wait(500);START.adjust();}
+  else{say('In the chair!','good',1500);coach('He’s on the seat. Now his feet.');
+    for(const k of ['L','R']){const t2=footFinal(k==='L'?1:-1);tween(B.footW[k],0,t2[0],0.5);tween(B.footW[k],1,t2[1],0.5);}
+    setArm('L','sit',0.6); setArm('R','sit',0.6); await tween(B,'lean',6,0.6); await wait(500); START.feetUp();}
+}
+async function finishL3(){
+  G.state='done3'; renderSteps(11); coach('Marcus is in his wheelchair with his feet on the footplates.');
+  burst(); say('Transfer complete!','good',2200); await wait(1300);
+  const secs=Math.round((performance.now()-G.stats.t0)/1000), mm=Math.floor(secs/60), ss=String(secs%60).padStart(2,'0');
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  openModal(`<p class="eyebrow">Level 3 complete</p><h2>From bed to wheelchair</h2>
+    <p>Marcus positioned and locked his wheelchair using tenodesis and propping, cleared the armrest and footplate, set his feet, transferred in two hops using the head–hips relationship, re-set his legs mid-transfer, and got his feet onto the footplates.</p>
+    <div class="stats"><div class="stat"><b>${mm}:${ss}</b><span>Total time</span></div><div class="stat"><b>${G.stats.wrong}</b><span>Strategy misses</span></div><div class="stat"><b>${pct(G.stats.perfLifts,G.stats.lifts)}%</b><span>Perfect lifts</span></div><div class="stat"><b>${G.stats.falls+G.stats.drops}</b><span>Falls or drops</span></div></div>
+    <div class="row"><button type="button" class="btn" id="again">Play Level 3 again</button><button type="button" class="btn ghost" id="menu">All levels</button></div>`);
+  $('again').addEventListener('click',()=>{closeModal();startLevel(3);});
+  $('menu').addEventListener('click',levelMenu);
+  panel.innerHTML=`<p class="eyebrow">Level 3 complete</p><h2>In the wheelchair</h2><p>Marcus got from supine in bed to sitting in his wheelchair, independently.</p><div class="row"><button type="button" class="btn" id="again2">Restart Level 3</button><button type="button" class="btn ghost" id="menu2">Open the level menu</button></div>`;focusView();
+  $('again2').addEventListener('click',()=>startLevel(3)); $('menu2').addEventListener('click',levelMenu);
+}
+
+/* ---------- input ---------- */
+const held=new Set(), down=new Set();
+function markKeys(k,on){document.querySelectorAll(`[data-k="${k}"]`).forEach(el=>{el.classList.toggle('down',on);if(el.tagName==='BUTTON')el.setAttribute('aria-pressed',on?'true':'false');});}
+function keyDown(k){
+  if(k==='B')k='b';
+  if(G.paused)return;
+  down.add(k); markKeys(k,true);
+  if(G.state==='sit'&&k==='b'){if(['F','G1','G2','H'].includes(SU.phase))sitPhase();return;}
+  if(G.state==='roll')rollKey(k); else if(G.state==='poe')poeKey(k); else if(G.state==='crawl')crawlKey(k); else if(G.state==='sit')sitKey(k);
+  else if(G.state==='scoot')ltKey(k); else if(G.state==='legs')legsKey(k); else if(G.state==='feet')feetKey(k); else if(G.state==='balance')balanceKey(k);
+  else if(G.state==='position')positionKey(k); else if(G.state==='hop')ltKey(k); else if(G.state==='feetSet')l3LegKey(k,'feetSet'); else if(G.state==='adjust')l3LegKey(k,'adjust'); else if(G.state==='feetUp'&&L3.phase!=='arm'&&!HOLD.key)l3LegKey(k,'feetUp');
+}
+function keyUp(k){if(k==='B')k='b';down.delete(k);markKeys(k,false);if(k==='b'&&['feetSet','adjust','feetUp'].includes(G.state)&&L3.phase==='lift'&&!G.busy){legAnim(L3.leg,0,0.2);}if(k==='ArrowUp'&&G.state==='position')positionPhase();if(k==='b'&&G.state==='legs'&&L2.phase==='pull')legsPhase();if(k==='b'&&G.state==='feet'&&L2.phase==='pull')feetPhase();if(k==='b'&&G.state==='sit'&&['F','G1','G2','H'].includes(SU.phase))sitPhase();}
+addEventListener('keydown',e=>{const k=e.key;if((k==='p'||k==='P')&&!e.repeat&&modal.hidden){e.preventDefault();togglePause();return;}if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','b','B'].includes(k)){if(!modal.hidden&&k.startsWith('Arrow'))return;e.preventDefault();if(e.repeat)return;held.add(k);keyDown(k);}});
+addEventListener('keyup',e=>{const k=e.key;if(held.has(k)){held.delete(k);keyUp(k);}});
+addEventListener('blur',()=>{held.forEach(k=>keyUp(k));held.clear();});
+document.querySelectorAll('#pad button').forEach(btn=>{
+  const k=btn.dataset.k; let on=false;
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);on=true;keyDown(k);});
+  const up=()=>{if(on){on=false;keyUp(k);}};
+  btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);
+  btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat&&!on){on=true;keyDown(k);}}});
+  btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();up();}});
+  btn.addEventListener('blur',up);
+});
+function togglePause(){G.paused=!G.paused;$('pauseBtn').setAttribute('aria-pressed',String(G.paused));$('pauseBtn').textContent=G.paused?'Resume (P)':'Pause (P)';$('pausedOverlay').hidden=!G.paused;announce(G.paused?'Paused. Timers are stopped.':'Resumed.');if(G.paused){[...down].forEach(k=>{held.delete(k);keyUp(k);});}}
+$('pauseBtn').addEventListener('click',togglePause);
+$('speedSel').addEventListener('change',e=>{G.speed=parseFloat(e.target.value);announce('Game speed: '+e.target.selectedOptions[0].textContent+'. Timing windows last longer at slower speeds.');});
+
+/* ---------- intro / reset ---------- */
+const LEVELS={1:{title:'Supine to long sitting'},2:{title:'Edge of bed to short sitting'},3:{title:'Bed to wheelchair'}};
+function setHeader(){ $('lvlEyebrow').textContent=`Bed to Chair · Level ${G.level} of 3`; $('lvlTitle').textContent=LEVELS[G.level].title; }
+function levelMenu(){
+  openModal(`<p class="eyebrow">Bed to Chair</p><h2>Choose a level</h2>
+    <p>Help Marcus, who has a C6 AIS A spinal cord injury, get from bed to his wheelchair on his own. Each level picks up where the last one ends.</p>
+    <div class="levels">
+      <button type="button" class="lvl" id="lvl1"><span class="n">1</span><span><b>Supine to long sitting</b><small>Roll with momentum, prone on elbows, walk on elbows, hook the legs and pull up. Chapter 9.</small></span></button>
+      <button type="button" class="lvl" id="lvl2"><span class="n">2</span><span><b>Edge of bed to short sitting</b><small>Lock the elbows, manage the legs, scoot with head–hips, get the feet to the floor, and balance. Chapters 9 and 10.</small></span></button>
+      <button type="button" class="lvl" id="lvl3"><span class="n">3</span><span><b>Bed to wheelchair transfer</b><small>Position and lock the wheelchair with tenodesis, clear the side, set the feet, transfer with head–hips, and manage the legs. Chapter 10.</small></span></button>
+    </div>`);
+  $('lvl1').addEventListener('click',()=>{closeModal();startLevel(1);});
+  $('lvl2').addEventListener('click',()=>{closeModal();startLevel(2);});
+  $('lvl3').addEventListener('click',()=>{closeModal();startLevel(3);});
+}
+function resetCommon(){
+  tweens.length=0; B=fresh(); CH=CH0(); Object.assign(G,{state:'intro',busy:false,ladderT:0,dir:1,last:null,stats:newStats()});
+  Object.assign(R,{th:0,v:0,peakAbs:0,lastV:0,lastThrow:0,swingT:0,window:0}); confetti=[]; Object.assign(CR,{phase:'B',i:0,moves:0,push:0}); Object.assign(SU,{phase:'E1',s:0,cnt:0,push:0,fp:0,tThrow:0,dragged:false});
+  LT.active=false; LT.lift=0; HOLD.key=null;
+}
+function startLevel(n){
+  resetCommon(); G.level=n; setHeader(); renderSteps(0);
+  if(n===1){
+    panel.innerHTML=`<p class="eyebrow">Level 1</p><h2>Supine to long sitting</h2><p>Pick strategies, then perform each skill with the keyboard.</p>`;
+    openModal(`<p class="eyebrow">Level 1 · Patient brief</p><h2>Marcus, 27 · C6 AIS A</h2>
+      <p>Ten weeks after a diving injury, Marcus is home and practicing his morning routine. He wants to get from bed to his wheelchair on his own.</p>
+      <div class="facts">
+        <div class="fact yes"><span class="k">Innervated</span>Deltoids, biceps, wrist extensors (ECRL/ECRB), partial pectoralis major and serratus anterior</div>
+        <div class="fact no"><span class="k">Absent</span>Triceps, finger flexors, trunk muscles, all leg muscles</div>
+        <div class="fact"><span class="k">Equipment</span>Flat bed with no rails, no bed ladder, no head elevation. Wheelchair parked beside the bed.</div>
+        <div class="fact"><span class="k">Level 1 goal</span>Supine to long sitting, independently</div>
+      </div>
+      <button type="button" class="btn" id="mGo">Begin</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal();G.stats.t0=performance.now();showQuestion('q1');});
+  } else if(n===3){
+    CH.brakeL=1;
+    Object.assign(B,{roll:180,legRoll:0,pelvisX:0,push:0,pitch:26,yaw:-85,sitT:1,sitS:1,px:-0.2,py:-0.24,heading:-90,lean:10});
+    B.legW={L:-90,R:-90}; B.drop={L:1,R:1}; B.arm.L={from:'propF',to:'propF',t:1}; B.arm.R={from:'propF',to:'propF',t:1};
+    panel.innerHTML=`<p class="eyebrow">Level 3</p><h2>Bed to wheelchair</h2><p>Pick strategies, then perform each skill with the keyboard.</p>`;
+    openModal(`<p class="eyebrow">Level 3 · Patient brief</p><h2>Short sitting to the wheelchair</h2>
+      <p>Marcus is short sitting at the edge of his bed, propped forward on locked arms. His wheelchair is on his left, too far away and nearly parallel to the bed. He has no transfer board at home.</p>
+      <div class="facts">
+        <div class="fact yes"><span class="k">He can use</span>Wrist extension for a tenodesis grasp, biceps to pull, locked elbows to prop and pivot, head–hips to move his buttocks</div>
+        <div class="fact no"><span class="k">He can’t use</span>Triceps, finger flexors, trunk or leg muscles</div>
+        <div class="fact"><span class="k">Wheelchair</span>Manual chair, swing-away armrests, folding footplates, push-lever wheel locks. He left the far wheel lock on when he got into bed last night.</div>
+        <div class="fact"><span class="k">Level 3 goal</span>An even transfer from the bed to the wheelchair, without equipment, feet on the footplates</div>
+      </div>
+      <button type="button" class="btn" id="mGo">Begin</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal();G.stats.t0=performance.now();showQuestion('n1');});
+  } else {
+    Object.assign(B,{roll:180,legRoll:0,pelvisX:0,push:0,pitch:26,yaw:-85,sitT:1,sitS:1});
+    B.arm.L={from:'sit',to:'sit',t:1}; B.arm.R={from:'sit',to:'sit',t:1};
+    panel.innerHTML=`<p class="eyebrow">Level 2</p><h2>Edge of bed to short sitting</h2><p>Pick strategies, then perform each skill with the keyboard.</p>`;
+    openModal(`<p class="eyebrow">Level 2 · Patient brief</p><h2>From the middle of the bed to the edge</h2>
+      <p>Marcus is in long sitting in the middle of his bed, propped on his hands. His wheelchair is parked beside the bed, toward the foot. Before he can transfer, he has to get to the edge of the bed and sit there securely.</p>
+      <div class="facts">
+        <div class="fact yes"><span class="k">He can use</span>Anterior deltoids and shoulder external rotators to lock his elbows; biceps to pull; head and trunk motion for momentum</div>
+        <div class="fact no"><span class="k">He can’t use</span>Triceps, grip, trunk muscles, or his legs</div>
+        <div class="fact"><span class="k">Skills</span>Gross mobility in sitting, leg management, sitting balance</div>
+        <div class="fact"><span class="k">Level 2 goal</span>Short sitting at the edge, feet on the floor, stable on locked arms</div>
+      </div>
+      <button type="button" class="btn" id="mGo">Begin</button>`);
+    $('mGo').addEventListener('click',()=>{closeModal();G.stats.t0=performance.now();showQuestion('m1');});
+  }
+}
+function reset(){startLevel(G.level);}
+$('levelsBtn').addEventListener('click',levelMenu);
+
+/* ---------- text description of the scene and HUD (for screen reader and low-vision users) ---------- */
+const pctS=v=>Math.round(clamp(v,0,1)*100)+'%';
+function sideOf(deg){return deg>2?'to his left':deg<-2?'to his right':'centered';}
+function describeScene(){
+  const st=G.state, L=G.level, parts=[];
+  const pose={1:{intro:'Marcus is lying supine in the middle of his bed.',q1:'Marcus is lying supine in the middle of his bed.',q2:'Marcus is prone, propped on both elbows.',q3:'Marcus is propped on his elbows with his trunk about 90 degrees to his legs.',done:'Marcus is in long sitting, propped on both hands.'},
+    2:{m1:'Marcus is in long sitting in the middle of the bed.',m3:'Marcus is in long sitting in the middle of the bed.',m2:'Marcus is in long sitting; his feet are angled toward the edge.',m4:'Marcus is in long sitting at the edge, legs parallel to the edge.',m5:'Marcus is short sitting at the edge with both feet on the floor.',done2:'Marcus is short sitting at the edge, propped on locked arms.'},
+    3:{n1:'Marcus is short sitting at the edge of the bed. The wheelchair is on his left, too far away and nearly parallel to the bed.',n2:'Marcus is short sitting at the edge of the bed. The wheelchair is on his left.',n3:'The wheelchair is angled in beside his hip with both locks on.',n4:'His feet are set, angled toward the chair.',done3:'Marcus is sitting in his wheelchair with his feet on the footplates.'}};
+  if(pose[L]&&pose[L][st])parts.push(pose[L][st]);
+  if(st==='roll'){parts.push(`Marcus is supine, rocking. Trunk is rolled ${Math.abs(Math.round(B.roll))} degrees ${sideOf(B.roll)}; best swing so far ${Math.round(Math.min(80,R.peakAbs))} of 80 degrees.`);
+    parts.push(R.window?`Throw window open: throw ${R.window>0?'left (left arrow)':'right (right arrow)'} now.`:'Throw window closed: wait for the end of the swing.');}
+  if(st==='rolling')parts.push('Marcus is rolling over to prone.');
+  if(st==='poe')parts.push(`Marcus is prone. Left elbow ${pctS(B.pL)} of the way under his shoulder, right elbow ${pctS(B.pR)}. Last weight shift: ${G.last==='ArrowLeft'?'left':G.last==='ArrowRight'?'right':'none'}.`);
+  if(st==='crawl'){parts.push(`Walking on elbows, phase ${CR.phase}. Trunk angle toward his legs ${Math.round(-B.yaw)} of 85 degrees.`);
+    if(CR.phase==='C')parts.push(`Pelvis roll ${pctS(CR.push)}. ${down.has('ArrowUp')?'Pushing with elbows.':'Not pushing; hold up arrow.'}`); else parts.push(`Next key: ${WALK[CR.i%4][2]} (${WALK[CR.i%4][1]}).`);}
+  if(st==='sit'){parts.push(`Pull to sitting, step ${SIT_PH[SU.phase]?SIT_PH[SU.phase].fig:''}: ${SIT_PH[SU.phase]?SIT_PH[SU.phase].title:''}. Biceps ${down.has('b')?'pulling (B held)':'relaxed (B not held)'}.`);
+    if(SU.phase==='F'){const t=SU.tThrow?(gnow()-SU.tThrow)/1000:9;parts.push(`Elbow progress ${pctS(SU.fp)}. ${t<FT.end&&!SU.dragged?(t<FT.w0?'Momentum building: wait.':t<=FT.w1?(t>=FT.p0&&t<=FT.p1?'Momentum at its peak: drag now (down arrow).':'Momentum in the green: drag now (down arrow).'):'Momentum fading: too late to drag.'):'Ready for a head throw (right arrow).'}`);}
+    if(SU.phase==='H')parts.push(`Rocking over his legs: ${SU.cnt} of 5 pushes.`); if(SU.phase==='I2')parts.push(`Pushing upright: ${pctS(SU.push)}.`);}
+  if(st==='scoot'||(st==='feet'&&L2.phase==='pivot')||st==='hop'){const l=LT.lift;parts.push(`Buttocks lift ${Math.round(l*100)} percent: ${l<0.3?'still weighted':l<0.75?'lifting, not high enough yet':l<=1.15?'in the green zone, throw now (left arrow)':l<=1.32?'past the green, about to tip forward':'falling forward'}.`);
+    if(st==='scoot')parts.push(`Distance to the edge ${pctS((-0.17-B.py)/0.21)}.`); else if(st==='hop')parts.push(`Transfer progress ${pctS(L3.prog)}.`); else parts.push(`Turned toward the edge ${pctS(-B.heading/90)}.`);}
+  if((st==='legs'||st==='feet')&&L2.phase!=='pivot'){const leg=L2.leg==='R'?'right':'left';parts.push(`${st==='legs'?'Moving':'Lowering'} his ${leg} leg: ${pctS(L2.p)}. Step: ${L2.phase==='prop'?'prop on one arm':L2.phase==='place'?'place a hand under the leg':'pull'}.`);
+    if(L2.phase==='pull'){const live=down.has('b')&&!PL.used,g=live?(gnow()-PL.tB)/1000:-1;parts.push(live?(g<=SYNC.good?'Pull started: throw now (right arrow).':g<=SYNC.late?'Pull started: throw now, it will be late.':'Pull is over: release B.'):'Press B to start a pull.');}}
+  if(st==='balance'){const r=Math.hypot(BA.x,BA.f);parts.push(`Trunk ${Math.abs(BA.x).toFixed(1)} degrees ${BA.x>0?'toward screen left':'toward screen right'} and ${Math.abs(BA.f).toFixed(1)} degrees ${BA.f>0?'forward':'back'}. ${r<BA.safe?'Inside':'Outside'} the safe zone (5 degrees). Balanced ${BA.t.toFixed(1)} of 12 seconds.${BA.showT>0?' A push just came.':''}`);}
+  if(st==='position'){const a=chairAngle();parts.push(`Wheelchair angle ${Math.round(a)} degrees (goal 20 to 45). Front corner ${Math.round(Math.hypot(CH.gF,CH.xf-0.1)*100)} cm from his hip. Hooking the ${L3.target==='front'?'front':'back'} of the armrest. Grip ${pctS(L3.grip)}${L3.grip>=0.8?', ready to pull':''}.`);}
+  if(HOLD.key)parts.push(`${HOLD.label.replace(/·/g,'').toLowerCase()}: ${pctS(HOLD.t/HOLD.need)}.`);
+  if(['feetSet','adjust','feetUp'].includes(st)&&L3.phase!=='arm')parts.push(`Foot ${L3.moved} of 2. ${L3.leg==='L'?'Left':'Right'} leg: ${L3.phase==='place'?'place forearm under the thigh':down.has('b')?'thigh lifted, press right arrow':'hold B to lift the thigh'}.`);
+  if(G.paused)parts.push('The game is paused.');
+  return parts.join(' ')||'Marcus is on his bed. The wheelchair is beside the bed.';
+}
+let descT=0, lastDesc='';
+function describeTick(dtR){descT+=dtR; if(descT<0.5)return; descT=0; const d=describeScene(); if(d!==lastDesc){lastDesc=d; $('sceneDesc').textContent=d;}}
+/* in-page accessibility check: open the page with #a11ycheck in the address */
+function runAxe(){const old=document.querySelector('.a11y-report');if(old)old.remove();
+  const btn=$('axeBtn');if(btn){btn.disabled=true;btn.textContent='Checking…';}
+  const done=()=>{if(btn){btn.disabled=false;btn.textContent='Run accessibility check';}};
+  const go=()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}).then(r=>{done();
+    const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    const lines=['axe-core '+window.axe.version+' · '+document.title+' · '+new Date().toLocaleString(),'Violations: '+r.violations.length+' · Passed rules: '+r.passes.length+' · Needs review: '+r.incomplete.length];
+    r.violations.forEach(v=>{lines.push('VIOLATION '+v.id+' ('+v.impact+'): '+v.help);v.nodes.slice(0,6).forEach(n=>lines.push('  - '+n.target.join(' ')+' :: '+(n.failureSummary||'').replace(/\s+/g,' ').slice(0,220)));});
+    r.incomplete.forEach(v=>lines.push('REVIEW '+v.id+': '+v.help+' · '+v.nodes.length+' element(s): '+v.nodes.slice(0,4).map(n=>n.target.join(' ')).join(', ')));
+    const txt=lines.join('\n');const d=document.createElement('section');d.className='a11y-report';d.setAttribute('aria-labelledby','axeH');
+    d.innerHTML=`<h2 id="axeH" tabindex="-1">Accessibility check: ${r.violations.length} violation${r.violations.length===1?'':'s'}</h2>`+(r.violations.map(v=>`<p><b>${esc(v.id)}</b> (${esc(v.impact)}): ${esc(v.help)} · ${v.nodes.length} element(s)</p>`).join('')||'<p>No WCAG 2.1 A/AA violations found.</p>')+`<p>${r.incomplete.length} item(s) need manual review. Full results are below to copy.</p><label for="axeTxt">Full results (text)</label><textarea id="axeTxt" readonly rows="8" style="width:100%;font:12px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--surface);border:1px solid var(--ctl-line,#666)">${esc(txt)}</textarea><p><button type="button" class="btn sm" id="axeCopy">Copy results</button> <button type="button" class="btn sm" id="axeClose">Close results</button></p>`;
+    document.body.appendChild(d);d.querySelector('#axeH').focus();announce('Accessibility check finished: '+r.violations.length+' violations.');
+    $('axeCopy').addEventListener('click',()=>{const t=$('axeTxt');t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>announce('Results copied.'),()=>announce(ok?'Results copied.':'Select the text box and copy it.'));else announce(ok?'Results copied.':'Select the text box and copy it.');});
+    $('axeClose').addEventListener('click',()=>{d.remove();if(btn)btn.focus();});}).catch(e=>{done();announce('The accessibility checker failed: '+e.message);});
+  if(window.axe)return go();
+  const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.7.2/axe.min.js';sc.onload=go;
+  sc.onerror=()=>{done();announce('Could not load the accessibility checker.');};document.head.appendChild(sc);}
+$('axeBtn').addEventListener('click',runAxe);
+if(location.hash==='#a11ycheck')setTimeout(runAxe,1500);
+
+/* ---------- loop ---------- */
+let lastT=performance.now();
+function loop(rnow){
+  const dtR=Math.min(0.05,(rnow-lastT)/1000); lastT=rnow;
+  const dt=G.paused?0:dtR*G.speed; GT+=dt*1000; const now=GT;
+  for(let i=WAITS.length-1;i>=0;i--)if(GT>=WAITS[i].t){const w=WAITS[i];WAITS.splice(i,1);w.r();}
+  if(G.state==='roll')rollUpdate(dt,now);
+  if(G.state==='sit')sitUpdate(dt);
+  if(G.state==='crawl')crawlUpdate(dt);
+  if(LT.active)ltUpdate(dt);
+  if(G.state==='balance')balanceUpdate(dt);
+  if(G.state==='position')positionUpdate(dt);
+  holdUpdate(dt);
+  stepTweens(dt);
+  drawRoom(); drawBed(); chairPose(); { const pb=buildBody(now), dRef=proj(pb.P)[2]; drawChair('back',dRef); drawPatient(now,pb); drawChair('front',dRef); }
+  if(G.ladderT>0){G.ladderT-=dt;drawLadderNote(Math.min(1,G.ladderT*2));}
+  if(G.state==='roll'||G.state==='rolling')drawRollGauge();
+  if(G.state==='sit'&&SU.phase==='F')drawPullTiming();
+  if(LT.active)drawLiftMeter();
+  if(G.state==='balance')drawBalance();
+  if(G.state==='position')drawChairHUD();
+  drawHoldBar();
+  if((G.state==='legs'||G.state==='feet')&&L2.phase==='pull')drawSyncBar();
+  if(confetti.length)drawConfetti(dt);
+  describeTick(dtR);
+  requestAnimationFrame(loop);
+}
+resize(); addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe(cv.parentElement);
+setHeader(); renderSteps(0); panel.innerHTML=`<p class="eyebrow">Bed to Chair</p><h2>Choose a level to start</h2><p>Level 1 starts with Marcus lying supine. Level 2 starts with him in long sitting.</p>`; levelMenu(); requestAnimationFrame(loop);
+// test hook
+window.__game={get CH(){return CH},L3,HOLD,G,R,BA,LT,L2,START,showQuestion,startLevel,get B(){return B}};
+})();
+</script>
+
+</body></html>
